@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTechPrev - Cadastro de Administrador Master</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f0f9ff', 500: '#0284c7', 600: '#2563eb', 700: '#1d4ed8' },
+                        amberMaster: { 500: '#f59e0b', 600: '#d97706' },
+                        darkBg: '#0f172a', cardBg: '#1e293b', borderBg: '#334155', borderMuted: '#475569'
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .bg-grid-admin {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(245, 158, 11, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 158, 11, 0.08) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-slate-100 min-h-screen flex items-center justify-center p-4 bg-grid-admin relative overflow-x-hidden selection:bg-amber-500 selection:text-white">
+
+    <!-- Glowing Background Accent Gold/Blue -->
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-10 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-xl relative z-10 py-6">
+        <!-- Card Principal de Registro Admin -->
+        <div class="bg-slate-900/95 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            
+            <!-- Header Topo com Insígnia Master -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-gradient-to-br from-amber-500 to-amber-700 rounded-2xl text-white shadow-lg shadow-amber-500/20">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base font-bold text-white tracking-tight">Novo Administrador Master</h1>
+                            <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Super Admin</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Solicitação de conta de gestão de alto nível de TI</p>
+                    </div>
+                </div>
+                <a href="admin-login.html" class="text-xs text-slate-400 hover:text-amber-400 bg-slate-800 p-2 rounded-xl border border-slate-700 transition-colors flex items-center gap-1">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Voltar
+                </a>
+            </div>
+
+            <!-- Notice Banner de Chave de Autorização -->
+            <div class="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5 flex items-start gap-3">
+                <i data-lucide="key-round" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+                <div class="text-xs text-amber-200/90 space-y-0.5">
+                    <p class="font-semibold text-amber-400">Requisito de Token Master de TI</p>
+                    <p class="text-[11px] text-slate-300">O cadastro de Administrador requer uma <b>Chave de Autorização Master</b> ativa (ex: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300 font-mono">ADM-MEDTECH-2026</code>) fornecida pela diretoria de TI.</p>
+                </div>
+            </div>
+
+            <!-- Form de Registro Admin -->
+            <form id="adminRegisterForm" onsubmit="handleAdminRegister(event)" class="space-y-4">
+                
+                <!-- Chave / Token Master -->
+                <div>
+                    <label class="block text-xs font-medium text-amber-300 mb-1">Chave / Token de Autorização Master *</label>
+                    <div class="relative">
+                        <i data-lucide="key" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400"></i>
+                        <input type="text" id="regMasterKey" required placeholder="Digite a chave master (ex: ADM-MEDTECH-2026)" value="ADM-MEDTECH-2026" class="w-full bg-slate-800/90 border border-amber-500/40 rounded-xl pl-10 pr-4 py-2 text-xs text-amber-200 font-mono placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Nome Completo -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Nome Completo do Gestor *</label>
+                        <div class="relative">
+                            <i data-lucide="user-check" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="regName" required placeholder="Ex: Carlos Eduardo Silva" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- Crachá / ID Administrador -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">ID / Crachá de Gestão *</label>
+                        <div class="relative">
+                            <i data-lucide="badge-percent" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="regBadge" required placeholder="Ex: ADM-9901" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Cargo de Nível Superior -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Cargo Administrativo *</label>
+                        <select id="regRole" required class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                            <option value="Administrador Geral de TI (Master)">Administrador Geral de TI (Master)</option>
+                            <option value="Gerente de Infraestrutura TI">Gerente de Infraestrutura TI</option>
+                            <option value="Coordenador de Manutenção Hospitalar">Coordenador de Manutenção Hospitalar</option>
+                            <option value="Diretor de Tecnologia & Sistemas">Diretor de Tecnologia & Sistemas</option>
+                        </select>
+                    </div>
+
+                    <!-- Setor -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Unidade / Gerência *</label>
+                        <select id="regSector" required class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                            <option value="Diretoria de TI / Governança">Diretoria de TI / Governança</option>
+                            <option value="Gestão de Infraestrutura Central">Gestão de Infraestrutura Central</option>
+                            <option value="Supervisão Geral Hospitalar">Supervisão Geral Hospitalar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- E-mail Corporativo Gestor -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Corporativo do Gestor *</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="regEmail" required placeholder="ex: gestor.ti@hospital.com" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Senha -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Senha Master *</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="regPassword" required placeholder="Digite a senha master" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- Confirmar Senha -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Confirmar Senha Master *</label>
+                        <div class="relative">
+                            <i data-lucide="shield-check" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="regConfirmPassword" required placeholder="Repita a senha" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REQUISITOS DE SEGURANÇA ADMIN -->
+                <div class="p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/60 space-y-2 text-xs text-slate-300">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Requisitos de Segurança da Senha Master:</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        <div id="ruleUpper" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Pelo menos 1 letra Maiúscula</span>
+                        </div>
+                        <div id="ruleLower" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Pelo menos 1 letra Minúscula</span>
+                        </div>
+                        <div id="ruleSpecial" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Caractere especial (!, @, #, $, %, &...)</span>
+                        </div>
+                        <div id="ruleName" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Sem partes do seu nome</span>
+                        </div>
+                        <div id="ruleSeq" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Sem sequências (123, abc...)</span>
+                        </div>
+                        <div id="ruleKey" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Chave Master Válida preenchida</span>
+                        </div>
+                        <div id="ruleMatch" class="flex items-center gap-2 text-slate-400 transition-colors sm:col-span-2 border-t border-slate-700/50 pt-1.5 mt-0.5">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>As duas senhas são iguais e conferem</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Termos Admin -->
+                <div class="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-2">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="regTerms" required class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-800 border-slate-700 mt-0.5">
+                        <span class="text-[11px] text-slate-300">
+                            Assumo responsabilidade de <b>Administrador Geral de TI</b> perante as políticas de auditoria e conformidade hospitalar.
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Botão Submit Admin -->
+                <button type="submit" id="regSubmitBtn" disabled class="w-full bg-slate-800 text-slate-500 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition-all cursor-not-allowed">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Concluir Cadastro de Administrador Master</span>
+                </button>
+            </form>
+
+            <div class="border-t border-slate-800 pt-4 text-center">
+                <p class="text-xs text-slate-400">
+                    Já possui conta Master? 
+                    <a href="admin-login.html" class="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition-colors">Acessar Login de Administrador</a>
+                </p>
+            </div>
+        </div>
+
+        <p class="text-[11px] text-center text-slate-500 mt-6">
+            MedTechPrev Hospitalar &copy; 2026 • Painel de Controle de Acesso Master
+        </p>
+    </div>
+
+    <!-- Container Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        window.onload = function() {
+            lucide.createIcons();
+
+            document.getElementById('regMasterKey').addEventListener('input', validatePasswordRules);
+            document.getElementById('regName').addEventListener('input', validatePasswordRules);
+            document.getElementById('regPassword').addEventListener('input', validatePasswordRules);
+            document.getElementById('regConfirmPassword').addEventListener('input', validatePasswordRules);
+            document.getElementById('regTerms').addEventListener('change', validatePasswordRules);
+        };
+
+        function validatePasswordRules() {
+            const masterKey = document.getElementById('regMasterKey').value.trim();
+            const name = document.getElementById('regName').value.trim();
+            const pass = document.getElementById('regPassword').value;
+            const confirmPass = document.getElementById('regConfirmPassword').value;
+            const termsAccepted = document.getElementById('regTerms').checked;
+
+            const isKeyValid = masterKey.length >= 6;
+
+            let isNoNamePart = true;
+            if (name.length >= 3 && pass.length > 0) {
+                const nameParts = name.toLowerCase().split(/\s+/).filter(p => p.length >= 3);
+                const passLower = pass.toLowerCase();
+                isNoNamePart = !nameParts.some(part => passLower.includes(part));
+            }
+
+            let isNoSequence = true;
+            if (pass.length >= 3) {
+                const lowerPass = pass.toLowerCase();
+                for (let i = 0; i < lowerPass.length - 2; i++) {
+                    const c1 = lowerPass.charCodeAt(i);
+                    const c2 = lowerPass.charCodeAt(i + 1);
+                    const c3 = lowerPass.charCodeAt(i + 2);
+                    if ((c2 === c1 + 1 && c3 === c2 + 1) || (c2 === c1 - 1 && c3 === c2 - 1)) {
+                        isNoSequence = false;
+                        break;
+                    }
+                }
+                const commonSeqs = ['qwerty', 'asdf', 'zxcv', '1234', 'abcd'];
+                if (commonSeqs.some(seq => lowerPass.includes(seq))) {
+                    isNoSequence = false;
+                }
+            }
+
+            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pass);
+            const hasUpper = /[A-Z]/.test(pass);
+            const hasLower = /[a-z]/.test(pass);
+            const passwordsMatch = pass.length > 0 && pass === confirmPass;
+
+            updateRuleUI('ruleUpper', hasUpper);
+            updateRuleUI('ruleLower', hasLower);
+            updateRuleUI('ruleSpecial', hasSpecial);
+            updateRuleUI('ruleName', pass.length > 0 && isNoNamePart);
+            updateRuleUI('ruleSeq', pass.length >= 3 && isNoSequence);
+            updateRuleUI('ruleKey', isKeyValid);
+            updateRuleUI('ruleMatch', passwordsMatch, confirmPass.length > 0 && !passwordsMatch);
+
+            const allValid = hasUpper && hasLower && hasSpecial && isNoNamePart && isNoSequence && isKeyValid && passwordsMatch && termsAccepted;
+            const btn = document.getElementById('regSubmitBtn');
+
+            if (allValid) {
+                btn.disabled = false;
+                btn.className = "w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer";
+            } else {
+                btn.disabled = true;
+                btn.className = "w-full bg-slate-800 text-slate-500 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition-all cursor-not-allowed";
+            }
+        }
+
+        function updateRuleUI(elementId, isValid, isError = false) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+
+            if (isValid) {
+                el.className = "flex items-center gap-2 text-amber-400 font-medium transition-colors";
+                el.querySelector('.status-icon').setAttribute('data-lucide', 'check-circle-2');
+            } else if (isError) {
+                el.className = "flex items-center gap-2 text-red-400 font-medium transition-colors";
+                el.querySelector('.status-icon').setAttribute('data-lucide', 'x-circle');
+            } else {
+                el.className = "flex items-center gap-2 text-slate-400 transition-colors";
+                el.querySelector('.status-icon').setAttribute('data-lucide', 'circle');
+            }
+            lucide.createIcons();
+        }
+
+        function handleAdminRegister(event) {
+            event.preventDefault();
+            const masterKey = document.getElementById('regMasterKey').value.trim();
+            const name = document.getElementById('regName').value.trim();
+            const badge = document.getElementById('regBadge').value.trim();
+            const role = document.getElementById('regRole').value;
+            const sector = document.getElementById('regSector').value;
+            const email = document.getElementById('regEmail').value.trim();
+            const pass = document.getElementById('regPassword').value;
+
+            const newAdmin = { name, badge, role, sector, email, masterKey, isAdmin: true };
+            localStorage.setItem('medtech_registered_admin', JSON.stringify(newAdmin));
+
+            const btn = document.getElementById('regSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Validando Chave Master...</span>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                showToast(`Administrador Master ${name} ativado com sucesso! Redirecionando...`, 'success');
+                setTimeout(() => {
+                    window.location.href = 'admin-login.html';
+                }, 1200);
+            }, 800);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            let colors = type === 'success' ? 'bg-amber-950/90 border-amber-500/50 text-amber-200' : 'bg-slate-800 border-slate-700 text-slate-200';
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 ${colors}`;
+            toast.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTechPrev - Cadastro de Serviços do Checklist</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f0f9ff', 500: '#0284c7', 600: '#2563eb', 700: '#1d4ed8' },
+                        darkBg: '#0f172a', cardBg: '#1e293b', borderBg: '#334155', borderMuted: '#475569'
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-darkBg text-slate-100 flex h-screen overflow-hidden selection:bg-brand-500 selection:text-white">
+
+    <!-- SIDEBAR -->
+    <aside class="w-[260px] bg-slate-900/95 border-r border-slate-800 flex flex-col justify-between shrink-0 z-30 select-none">
+        <div>
+            <!-- Topo Branding -->
+            <div class="h-16 flex items-center px-5 border-b border-slate-800/80 gap-3">
+                <div class="p-2 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-xl shadow-lg shadow-blue-500/20 text-white flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">MedTech</span>
+                        <span class="text-blue-500 font-bold text-lg">Prev</span>
+                    </div>
+                    <span class="inline-block text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.2 rounded">v1.0 - Production</span>
+                </div>
+            </div>
+
+            <!-- Menu de Navegação Inter-Páginas -->
+            <nav class="p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-slate-400 px-3 uppercase tracking-wider mb-2">Menu Principal</p>
+                
+                <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-blue-600/10 text-blue-400 border border-blue-500/20 transition-all">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Dashboard & Manutenções</span>
+                    <span class="ml-auto w-2 h-2 rounded-full bg-blue-500"></span>
+                </a>
+
+                <a href="cadastrodeServiços.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all">
+                    <i data-lucide="list-plus" class="w-4 h-4"></i>
+                    <span>Serviços do Checklist</span>
+                    <span id="serviceCountBadge" class="ml-auto bg-blue-500/10 text-blue-400 text-xs px-2 py-0.5 rounded-full border border-blue-500/20 font-semibold">5</span>
+                </a>
+
+                <a href="cadastrodeEquipamentos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all">
+                    <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                    <span>Equipamentos & Ativos</span>
+                    <span id="navAssetCount" class="ml-auto bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded-full border border-slate-700">6</span>
+                </a>
+
+                <a href="dashboard.html#pendentes" onclick="setFilter('pendente', document.querySelectorAll('.tab-btn')[3]);" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                    <span>Pendentes no Semestre</span>
+                    <span class="ml-auto bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full border border-amber-500/20 font-semibold" id="navPendingCount">2</span>
+                </a>
+
+                <a href="#" onclick="downloadExcel()" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Relatórios & Excel</span>
+                </a>
+
+                <p class="text-[11px] font-semibold text-slate-400 px-3 uppercase tracking-wider mt-6 mb-2">Sistema & Suporte</p>
+
+                <a href="#" onclick="showToast('Módulo de permissões administrativas ativo.', 'info')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span>Configurações & Acessos</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-3 border-t border-slate-800/80 bg-slate-900/50">
+            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-800/50 border border-slate-700/50">
+                <div class="flex items-center gap-3">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Guilherme Ares" class="w-9 h-9 rounded-lg object-cover">
+                    <div>
+                        <h4 class="text-xs font-semibold text-slate-200">Guilherme Ares</h4>
+                        <p class="text-[10px] text-slate-400">Aux. Suporte TI (ADM)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="h-16 bg-slate-900/80 border-b border-slate-800 px-6 flex items-center justify-between shrink-0">
+            <div>
+                <div class="flex items-center gap-2 text-xs text-slate-400 mb-0.5">
+                    <span>Hospital</span> <i data-lucide="chevron-right" class="w-3 h-3"></i> <span>TI</span> <i data-lucide="chevron-right" class="w-3 h-3"></i> <span class="text-blue-400">Cadastro de Serviços</span>
+                </div>
+                <h1 class="text-lg font-bold text-white">Gestão do Catálogo de Serviços do Checklist</h1>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-950/40">
+            <!-- Banner -->
+            <div class="bg-gradient-to-r from-blue-900/40 via-slate-900 to-slate-900 border border-blue-500/20 rounded-2xl p-5 flex items-center gap-4">
+                <div class="p-3 bg-blue-600/10 border border-blue-500/30 text-blue-400 rounded-2xl"><i data-lucide="list-plus" class="w-6 h-6"></i></div>
+                <div>
+                    <h2 class="text-base font-semibold text-slate-100">Cadastro de Serviços & Itens de Checklist Padrão</h2>
+                    <p class="text-xs text-slate-400">Cadastre procedimentos como "Abrir computador e limpar poeira". Todos os itens ativos sincronizam automaticamente com a tela de manutenção.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Form Cadastro (5 cols) -->
+                <div class="lg:col-span-5 bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-lg space-y-4">
+                    <div class="border-b border-slate-700/60 pb-3">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-blue-400"></i> Cadastrar Novo Procedimento</h3>
+                    </div>
+
+                    <form id="newServiceForm" onsubmit="handleCreateService(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Descrição do Serviço / Tarefa *</label>
+                            <input type="text" id="svcTitle" required placeholder="Ex: Abrir computador e limpar poeira..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Categoria de Ativo</label>
+                                <select id="svcCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option value="Desktops">Desktops</option>
+                                    <option value="Impressoras HP">Impressoras HP</option>
+                                    <option value="Servidores">Servidores</option>
+                                    <option value="Todos">Todos os Ativos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Periodicidade Padrão</label>
+                                <select id="svcPeriod" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option value="Semestral">Semestral</option>
+                                    <option value="Mensal">Mensal</option>
+                                    <option value="Anual">Anual</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Criticidade</label>
+                                <select id="svcCriticality" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option value="Média">Média</option>
+                                    <option value="Alta">Alta</option>
+                                    <option value="Baixa">Baixa</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Status Inicial</label>
+                                <select id="svcStatus" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option value="Ativo">Ativo (Disponível)</option>
+                                    <option value="Inativo">Inativo (Rascunho)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Instrução Técnica</label>
+                            <textarea id="svcGuidance" rows="2" placeholder="Ex: Utilizar limpador de contatos..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Adicionar Serviço ao Catálogo</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabela de Serviços (7 cols) -->
+                <div class="lg:col-span-7 bg-slate-800/60 border border-slate-700/60 rounded-2xl flex flex-col justify-between overflow-hidden shadow-lg">
+                    <div>
+                        <div class="p-4 sm:p-5 border-b border-slate-700/60 flex items-center justify-between">
+                            <h3 class="text-base font-semibold text-white flex items-center gap-2"><i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i> Catálogo Ativo de Protocolos</h3>
+                            <span id="totalServicesBadge" class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded-full border border-blue-500/20 font-semibold">5 Serviços</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs text-slate-300">
+                                <thead class="bg-slate-900/70 text-slate-400 uppercase text-[10px] font-semibold border-b border-slate-700/60">
+                                    <tr>
+                                        <th class="py-3 px-4">Serviço / Procedimento</th>
+                                        <th class="py-3 px-4">Categoria</th>
+                                        <th class="py-3 px-4">Período</th>
+                                        <th class="py-3 px-4">Criticidade</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="globalServicesTableBody" class="divide-y divide-slate-700/40"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const DEFAULT_SERVICES = [
+            { id: 1, name: 'Limpar cabos internos', category: 'Desktops', period: 'Semestral', criticality: 'Média', status: 'Ativo', guidance: 'Organizar fiação de fonte e SATA' },
+            { id: 2, name: 'Abrir computador e limpar poeira', category: 'Desktops', period: 'Semestral', criticality: 'Alta', status: 'Ativo', guidance: 'Usar soprador térmico e pincel antiestático' },
+            { id: 3, name: 'Teste de Impressão / Diagnóstico Hardware', category: 'Impressoras HP', period: 'Mensal', criticality: 'Média', status: 'Ativo', guidance: 'Imprimir folha de alinhamento e qualidade' },
+            { id: 4, name: 'Validação da fila no sistema hospitalar Tasy / MI4U', category: 'Todos', period: 'Semestral', criticality: 'Alta', status: 'Ativo', guidance: 'Testar envio de spooler de impressão de teste' },
+            { id: 5, name: 'Higienização dos Roletes e Tracionadores HP', category: 'Impressoras HP', period: 'Mensal', criticality: 'Média', status: 'Ativo', guidance: 'Aplicar álcool isopropílico na borracha tracionadora' }
+        ];
+
+        function getStoredServices() {
+            const data = localStorage.getItem('medtech_services');
+            if (!data) {
+                localStorage.setItem('medtech_services', JSON.stringify(DEFAULT_SERVICES));
+                return DEFAULT_SERVICES;
+            }
+            return JSON.parse(data);
+        }
+
+        function saveServices(list) {
+            localStorage.setItem('medtech_services', JSON.stringify(list));
+        }
+
+        let masterServicesList = [];
+
+        window.onload = function() {
+            masterServicesList = getStoredServices();
+            lucide.createIcons();
+            renderGlobalServicesTable();
+        };
+
+        function handleCreateService(event) {
+            event.preventDefault();
+            const title = document.getElementById('svcTitle').value.trim();
+            const category = document.getElementById('svcCategory').value;
+            const period = document.getElementById('svcPeriod').value;
+            const criticality = document.getElementById('svcCriticality').value;
+            const status = document.getElementById('svcStatus').value;
+            const guidance = document.getElementById('svcGuidance').value;
+
+            if (!title) return;
+
+            const newService = {
+                id: masterServicesList.length + 1,
+                name: title,
+                category: category,
+                period: period,
+                criticality: criticality,
+                status: status,
+                guidance: guidance
+            };
+
+            masterServicesList.push(newService);
+            saveServices(masterServicesList);
+            renderGlobalServicesTable();
+
+            document.getElementById('newServiceForm').reset();
+            showToast(`Serviço "${title}" cadastrado com sucesso!`, 'success');
+        }
+
+        function renderGlobalServicesTable() {
+            const tbody = document.getElementById('globalServicesTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('totalServicesBadge').innerText = `${masterServicesList.length} Serviços`;
+            document.getElementById('serviceCountBadge').innerText = masterServicesList.filter(s => s.status === 'Ativo').length;
+
+            masterServicesList.forEach((svc, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition-colors';
+
+                let statusBadge = svc.status === 'Ativo' 
+                    ? `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[10px]">Ativo</span>`
+                    : `<span class="bg-slate-700 text-slate-400 px-2 py-0.5 rounded-full text-[10px]">Inativo</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-medium text-slate-200">${svc.name}</td>
+                    <td class="py-3 px-4 text-slate-400">${svc.category}</td>
+                    <td class="py-3 px-4 text-slate-400">${svc.period}</td>
+                    <td class="py-3 px-4 text-amber-400">${svc.criticality}</td>
+                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="toggleServiceStatus(${index})" title="Alternar Status" class="p-1 text-slate-400 hover:text-white bg-slate-800 rounded-lg border border-slate-700 mr-1">
+                            <i data-lucide="power" class="w-3.5 h-3.5 ${svc.status === 'Ativo' ? 'text-emerald-400' : 'text-slate-500'}"></i>
+                        </button>
+                        <button onclick="deleteGlobalService(${index})" title="Excluir" class="p-1 text-slate-400 hover:text-red-400 bg-slate-800 rounded-lg border border-slate-700">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleServiceStatus(index) {
+            masterServicesList[index].status = masterServicesList[index].status === 'Ativo' ? 'Inativo' : 'Ativo';
+            saveServices(masterServicesList);
+            renderGlobalServicesTable();
+            showToast('Status do serviço alterado.', 'info');
+        }
+
+        function deleteGlobalService(index) {
+            const removed = masterServicesList.splice(index, 1);
+            saveServices(masterServicesList);
+            renderGlobalServicesTable();
+            showToast(`Serviço "${removed[0].name}" removido.`, 'warning');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            let colors = type === 'success' ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200' : 'bg-slate-800 border-slate-700 text-slate-200';
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 ${colors}`;
+            toast.innerHTML = `<i data-lucide="info" class="w-4 h-4"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+    </script>
+</body>
+</html>
