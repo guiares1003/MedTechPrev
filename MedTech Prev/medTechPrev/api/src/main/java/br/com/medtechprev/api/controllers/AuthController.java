@@ -1,9 +1,9 @@
 package br.com.medtechprev.api.controllers;
-import br.com.medtechprev.api.dto.LoginDTO;
-import br.com.medtechprev.api.dto.TokenResponseDTO;
-import br.com.medtechprev.api.dto.UsuarioRegistroDTO;
-import br.com.medtechprev.api.dto.UsuarioResponseDTO;
-import br.com.medtechprev.api.service.AuthService;
+import br.com.medtechprev.api.dtos.request.LoginRequestDTO;
+import br.com.medtechprev.api.dtos.response.TokenResponseDTO;
+import br.com.medtechprev.api.dtos.UsuarioRegistroDTO;
+import br.com.medtechprev.api.dtos.UsuarioResponseDTO;
+import br.com.medtechprev.api.services.AuthServices;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthService authService;
+    private final AuthServices authServices;
 
     @PostMapping
     public ResponseEntity<TokenResponseDTO> autenticar(@Valid @RequestBody LoginDTO loginDTO){
-        TokenResponseDTO tokenResponse = authService.autenticar(loginDTO);
+        TokenResponseDTO tokenResponse = authServices.autenticar(loginDTO);
         return ResponseEntity.ok(tokenResponse);
     }
 
