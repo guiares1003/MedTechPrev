@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MedTechPrev - Solicitar Cadastro de Operador</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -15,7 +13,7 @@
                 extend: {
                     colors: {
                         brand: { 50: '#f0f9ff', 500: '#0284c7', 600: '#2563eb', 700: '#1d4ed8' },
-                        darkBg: '#0f172a', cardBg: '#1e293b', borderBg: '#334155', borderMuted: '#475569'
+                        darkBg: '#0f172a', cardBg: '#1e293b', borderBg: '#334155'
                     },
                     fontFamily: { sans: ['Inter', 'sans-serif'] }
                 }
@@ -23,30 +21,19 @@
         }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
-        .bg-grid {
-            background-size: 40px 40px;
-            background-image: 
-                linear-gradient(to right, rgba(51, 65, 85, 0.15) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(51, 65, 85, 0.15) 1px, transparent 1px);
-        }
-    </style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-darkBg text-slate-100 min-h-screen flex items-center justify-center p-4 bg-grid relative overflow-x-hidden selection:bg-brand-500 selection:text-white">
 
-    <!-- Glowing Background Details -->
     <div class="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute bottom-10 left-10 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="w-full max-w-xl relative z-10 py-6">
-        <!-- Card Principal de Registro -->
         <div class="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             
-            <!-- Header Topo -->
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="p-2.5 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl text-white shadow-lg shadow-blue-500/20">
+                    <div class="p-2.5 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl text-white shadow-lg shadow-blue-500/20 shrink-0">
                         <i data-lucide="user-plus" class="w-6 h-6"></i>
                     </div>
                     <div>
@@ -54,89 +41,96 @@
                         <p class="text-xs text-slate-400">Solicitação de credencial de acesso ao sistema hospitalar</p>
                     </div>
                 </div>
-                <a href="login.html" class="text-xs text-slate-400 hover:text-white bg-slate-800 p-2 rounded-xl border border-slate-700 transition-colors flex items-center gap-1">
+                <a href="login.html" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-3 py-2 rounded-xl border border-slate-700 transition-colors flex items-center gap-1 shrink-0">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Voltar
                 </a>
             </div>
 
-            <!-- Form de Registro -->
             <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Nome Completo -->
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Nome Completo *</label>
                         <div class="relative">
                             <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="text" id="regName" required placeholder="Ex: Fulano Ciclano Bertrano" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            <input type="text" id="regName" required placeholder="Nome e sobrenome" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                         </div>
                     </div>
 
-                    <!-- Crachá / Matrícula -->
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Matrícula / Crachá *</label>
                         <div class="relative">
                             <i data-lucide="badge-check" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="text" id="regBadge" required placeholder="Ex: 000000" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                            <input type="text" id="regBadge" required placeholder="Número do crachá" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Cargo / Função -->
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Cargo / Função *</label>
                         <select id="regRole" required class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500">
-                            <option value="Auxiliar de Suporte TI">Auxiliar de Suporte Técnico</option>
+                            <option value="Auxiliar de Suporte Técnico">Auxiliar de Suporte Técnico</option>
                             <option value="Analista de TI">Analista de TI / Sistemas</option>
-                            <option value="Técnico de Campo">Técnico de Manutenção de Campo</option>
-                            <option value="Coordenador de TI">Coordenador de Infraestrutura</option>
+                            <option value="Técnico de Manutenção de Campo">Técnico de Manutenção de Campo</option>
+                            <option value="Coordenador de Infraestrutura">Coordenador de Infraestrutura</option>
                         </select>
                     </div>
 
-                    <!-- Setor Hospitalar -->
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Setor Principal de Alocação *</label>
                         <select id="regSector" required class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500">
-                            <option value="telessaude">Telessaúde - Antenor Duarte</option>
-                            
+                            <option value="Suporte Técnico / TI">Suporte Técnico / TI</option>
+                            <option value="Telessaúde - Antenor Duarte">Telessaúde - Antenor Duarte</option>
+                            <option value="UTI Adulto">UTI Adulto</option>
+                            <option value="Pronto Socorro">Pronto Socorro</option>
+                            <option value="Centro Cirúrgico">Centro Cirúrgico</option>
+                            <option value="Farmácia Central">Farmácia Central</option>
+                            <option value="Bloco B - Recepção">Bloco B - Recepção</option>
+                            <option value="Radiologia / Tomografia">Radiologia / Tomografia</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- E-mail Corporativo -->
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Corporativo Hospitalar *</label>
                     <div class="relative">
                         <i data-lucide="mail" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="email" id="regEmail" required placeholder="ex: nome.sobrenome@hospitaldeamor.com.br" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                        <input type="email" id="regEmail" required placeholder="nome.sobrenome@hospital.com.br" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Senha -->
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Senha de Acesso *</label>
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="password" id="regPassword" required placeholder="Digite sua senha" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                            <input type="password" id="regPassword" required placeholder="Digite sua senha" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-9 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                            <button type="button" onclick="toggleRegPass('regPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Confirmar Senha -->
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">Confirmar Senha *</label>
                         <div class="relative">
                             <i data-lucide="shield-check" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="password" id="regConfirmPassword" required placeholder="Repita a senha" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                            <input type="password" id="regConfirmPassword" required placeholder="Repita a senha" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-10 pr-9 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                            <button type="button" onclick="toggleRegPass('regConfirmPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- PAINEL DINÂMICO DE REQUISITOS DE SENHA -->
                 <div class="p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/60 space-y-2 text-xs text-slate-300">
                     <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Requisitos de Segurança da Senha:</span>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        <div id="ruleLength" class="flex items-center gap-2 text-slate-400 transition-colors">
+                            <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
+                            <span>Mínimo de 6 caracteres</span>
+                        </div>
                         <div id="ruleUpper" class="flex items-center gap-2 text-slate-400 transition-colors">
                             <i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 status-icon"></i>
                             <span>Pelo menos 1 letra Maiúscula</span>
@@ -164,24 +158,21 @@
                     </div>
                 </div>
 
-                <!-- Termos e Compliance -->
                 <div class="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-2">
                     <label class="flex items-start gap-2.5 cursor-pointer">
                         <input type="checkbox" id="regTerms" required class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 bg-slate-800 border-slate-700 mt-0.5">
                         <span class="text-[11px] text-slate-300">
-                            Concordo com os <b>Termos de Segurança e Auditoria de Manutenção Preventiva</b> de TI do Hospital Central.
+                            Concordo com os <b>Termos de Segurança e Auditoria de Manutenção Preventiva</b> de TI Hospitalar.
                         </span>
                     </label>
                 </div>
 
-                <!-- Botão Submit -->
                 <button type="submit" id="regSubmitBtn" disabled class="w-full bg-slate-800 text-slate-500 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition-all cursor-not-allowed">
                     <i data-lucide="user-check" class="w-4 h-4"></i>
                     <span>Concluir Cadastro & Solicitar Ativação</span>
                 </button>
             </form>
 
-            <!-- Rodapé Link Login -->
             <div class="border-t border-slate-800 pt-4 text-center">
                 <p class="text-xs text-slate-400">
                     Já possui conta ativada? 
@@ -190,34 +181,47 @@
             </div>
         </div>
 
-        <!-- Footer -->
         <p class="text-[11px] text-center text-slate-500 mt-6">
             MedTechPrev Hospitalar &copy; 2026 • Módulo de Segurança de Identidade
         </p>
     </div>
 
-    <!-- Container Toast -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <script src="js/api.js"></script>
     <script>
         window.onload = function() {
             lucide.createIcons();
-
-            // Adiciona ouvintes de evento para validação em tempo real
             document.getElementById('regName').addEventListener('input', validatePasswordRules);
             document.getElementById('regPassword').addEventListener('input', validatePasswordRules);
             document.getElementById('regConfirmPassword').addEventListener('input', validatePasswordRules);
             document.getElementById('regTerms').addEventListener('change', validatePasswordRules);
         };
 
-        // Função de Validação de Senha Avançada
+        function toggleRegPass(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i>';
+            }
+            lucide.createIcons();
+        }
+
         function validatePasswordRules() {
             const name = document.getElementById('regName').value.trim();
             const pass = document.getElementById('regPassword').value;
             const confirmPass = document.getElementById('regConfirmPassword').value;
             const termsAccepted = document.getElementById('regTerms').checked;
 
-            // 1. Sem partes do nome (desconsidera termos curtos com menos de 3 letras)
+            const hasMinLength = pass.length >= 6;
+            const hasUpper = /[A-Z]/.test(pass);
+            const hasLower = /[a-z]/.test(pass);
+            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pass);
+            const passwordsMatch = pass.length > 0 && pass === confirmPass;
+
             let isNoNamePart = true;
             if (name.length >= 3 && pass.length > 0) {
                 const nameParts = name.toLowerCase().split(/\s+/).filter(p => p.length >= 3);
@@ -225,40 +229,25 @@
                 isNoNamePart = !nameParts.some(part => passLower.includes(part));
             }
 
-            // 2. Sem sequências numéricas ou alfabéticas (ex: 123, 321, abc, cba, qwerty)
             let isNoSequence = true;
             if (pass.length >= 3) {
                 const lowerPass = pass.toLowerCase();
-                // Verifica 3 caracteres consecutivos ascendentes ou descendentes
                 for (let i = 0; i < lowerPass.length - 2; i++) {
                     const c1 = lowerPass.charCodeAt(i);
                     const c2 = lowerPass.charCodeAt(i + 1);
                     const c3 = lowerPass.charCodeAt(i + 2);
-
                     if ((c2 === c1 + 1 && c3 === c2 + 1) || (c2 === c1 - 1 && c3 === c2 - 1)) {
                         isNoSequence = false;
                         break;
                     }
                 }
-                const commonSeqs = ['qwerty', 'asdf', 'zxcv', '1234', 'abcd'];
+                const commonSeqs = ['qwerty', 'asdf', 'zxcv', '123', '321', 'abc', 'cba'];
                 if (commonSeqs.some(seq => lowerPass.includes(seq))) {
                     isNoSequence = false;
                 }
             }
 
-            // 3. Caracteres Especiais (!, @, #, $, %, &, *, etc)
-            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pass);
-
-            // 4. Letra Maiúscula
-            const hasUpper = /[A-Z]/.test(pass);
-
-            // 5. Letra Minúscula
-            const hasLower = /[a-z]/.test(pass);
-
-            // 6. As duas senhas coincidem
-            const passwordsMatch = pass.length > 0 && pass === confirmPass;
-
-            // Atualização dos Indicadores Visuais
+            updateRuleUI('ruleLength', hasMinLength);
             updateRuleUI('ruleUpper', hasUpper);
             updateRuleUI('ruleLower', hasLower);
             updateRuleUI('ruleSpecial', hasSpecial);
@@ -266,8 +255,7 @@
             updateRuleUI('ruleSeq', pass.length >= 3 && isNoSequence);
             updateRuleUI('ruleMatch', passwordsMatch, confirmPass.length > 0 && !passwordsMatch);
 
-            // Liberação do Botão de Envio (Requer todas as regras + Aceite dos Termos)
-            const allValid = hasUpper && hasLower && hasSpecial && isNoNamePart && isNoSequence && passwordsMatch && termsAccepted;
+            const allValid = hasMinLength && hasUpper && hasLower && hasSpecial && isNoNamePart && isNoSequence && passwordsMatch && termsAccepted;
             const btn = document.getElementById('regSubmitBtn');
 
             if (allValid) {
@@ -279,7 +267,6 @@
             }
         }
 
-        // Função utilitária para mudar cor e ícone de cada regra
         function updateRuleUI(elementId, isValid, isError = false) {
             const el = document.getElementById(elementId);
             if (!el) return;
@@ -297,51 +284,59 @@
             lucide.createIcons();
         }
 
-        function handleRegister(event) {
+        async function handleRegister(event) {
             event.preventDefault();
-            const name = document.getElementById('regName').value.trim();
-            const badge = document.getElementById('regBadge').value.trim();
-            const role = document.getElementById('regRole').value;
-            const sector = document.getElementById('regSector').value;
+            const nome = document.getElementById('regName').value.trim();
+            const matricula = document.getElementById('regBadge').value.trim();
+            const cargo = document.getElementById('regRole').value;
+            const setor = document.getElementById('regSector').value;
             const email = document.getElementById('regEmail').value.trim();
-            const pass = document.getElementById('regPassword').value;
-            const confirmPass = document.getElementById('regConfirmPassword').value;
+            const senha = document.getElementById('regPassword').value;
+            const confirmarSenha = document.getElementById('regConfirmPassword').value;
+            const termosAceitos = document.getElementById('regTerms').checked;
 
-            if (pass !== confirmPass) {
+            if (senha !== confirmarSenha) {
                 showToast('As duas senhas não são iguais.', 'error');
+                return;
+            }
+
+            if (!termosAceitos) {
+                showToast('O aceite dos termos de segurança é obrigatório.', 'error');
                 return;
             }
 
             const btn = document.getElementById('regSubmitBtn');
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Registrando Operador...</span>`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Gravando no Banco de Dados...</span>`;
             lucide.createIcons();
 
-            setTimeout(() => {
-                const newUser = { name, badge, role, sector, email };
-                localStorage.setItem('medtech_registered_user', JSON.stringify(newUser));
+            try {
+                await apiFetch('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        nome,
+                        matricula,
+                        cargo,
+                        setor,
+                        email,
+                        senha,
+                        confirmarSenha,
+                        termosAceitos
+                    })
+                });
 
-                showToast(`Operador ${name} registrado com sucesso! Redirecionando para login...`, 'success');
+                sessionStorage.setItem('medtech_recent_email', email);
+                showToast(`Operador ${nome} cadastrado com sucesso! Redirecionando para o login...`, 'success');
 
                 setTimeout(() => {
                     window.location.href = 'login.html';
-                }, 1200);
-            }, 800);
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            let colors = type === 'success' ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200' : 
-                         type === 'error' ? 'bg-red-950/90 border-red-500/40 text-red-200' : 
-                         'bg-slate-800 border-slate-700 text-slate-200';
-            let icon = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
-
-            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 ${colors}`;
-            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-            setTimeout(() => { toast.remove(); }, 3500);
+                }, 900);
+            } catch (err) {
+                showToast(err.message || 'Erro ao registrar operador.', 'error');
+                validatePasswordRules();
+                btn.innerHTML = `<i data-lucide="user-check" class="w-4 h-4"></i><span>Concluir Cadastro & Solicitar Ativação</span>`;
+                lucide.createIcons();
+            }
         }
     </script>
 </body>
