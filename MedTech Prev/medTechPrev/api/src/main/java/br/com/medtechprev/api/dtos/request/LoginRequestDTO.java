@@ -8,6 +8,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LoginRequestDTO {
-    @NotBlank(message = "0 e-mail ou matricula é obrigatório") private String emailOuMatricula;
-    @NotBlank(message = "A senha de acesso é obrigatória.") private String senha;
+
+    @NotBlank(message = "O e-mail ou matrícula é obrigatório.")
+    private String emailOuMatricula;
+
+    @NotBlank(message = "A senha de acesso é obrigatória.")
+    private String senha;
 }

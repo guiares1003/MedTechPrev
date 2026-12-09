@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LaudoTecnicoResponseDTO {
+
     private String patrimonio;
     private String modeloEquipamento;
     private String numeroSerie;

@@ -1,8 +1,8 @@
 package br.com.medtechprev.api.controllers;
+
 import br.com.medtechprev.api.dtos.request.LoginRequestDTO;
+import br.com.medtechprev.api.dtos.request.RegisterOperatorRequestDTO;
 import br.com.medtechprev.api.dtos.response.TokenResponseDTO;
-import br.com.medtechprev.api.dtos.UsuarioRegistroDTO;
-import br.com.medtechprev.api.dtos.UsuarioResponseDTO;
 import br.com.medtechprev.api.services.AuthServices;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,23 +16,15 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthServices authServices;
+    private final AuthServices authService;
 
-    @PostMapping
-    public ResponseEntity<TokenResponseDTO> autenticar(@Valid @RequestBody LoginDTO loginDTO){
-        TokenResponseDTO tokenResponse = authServices.autenticar(loginDTO);
-        return ResponseEntity.ok(tokenResponse);
+    @PostMapping("/login")
+    public ResponseEntity<TokenResponseDTO> login(@Valid @RequestBody LoginRequestDTO dto) {
+        return ResponseEntity.ok(authService.autenticar(dto));
     }
 
-    @PostMapping
-    public ResponseEntity<UsuarioReponseDTO> registrar(@Valid @RequestBody UsuarioRegistroDTO registroDTO){
-        UsuarioResponseDTO usuarioCriado = authService.registrarOperador(registroDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioCriado);
-    }
-
-    @GetMapping
-    public ResponseEntity<UsuarioResponseDTO> obterUsuarioAutenticado(@RequestHeader("Authorization") String token){
-        UsuarioResponseDTO usuario = authservice.obterPerfilPorToken(token);
-        return ResponseEntity.ok(usuario);
+    @PostMapping("/register")
+    public ResponseEntity<TokenResponseDTO> register(@Valid @RequestBody RegisterOperatorRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registrarOperador(dto));
     }
 }

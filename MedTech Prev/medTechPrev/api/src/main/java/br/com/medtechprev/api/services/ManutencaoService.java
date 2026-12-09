@@ -16,12 +16,11 @@ import br.com.medtechprev.api.models.enums.StatusPReventivaEnum;
 import br.com.medtechprev.api.repositories.EquipamentoRepository;
 import br.com.medtechprev.api.repositories.ManutencaoPreventivaRepository;
 import br.com.medtechprev.api.repositories.UsuarioRepoistory;
+import br.com.medtechprev.api.utils.SHA256GeneratorUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,9 +34,6 @@ public class ManutencaoService {
     private final UsuarioRepoistory usuarioRepository;
     private final AuditLogService auditLogService;
 
-    /**
-     * Executa o checklist de manutenção preventiva, gera laudo com assinatura Hash e sincroniza.
-     */
     @Transactional
     public ManutencaoResponseDTO executarPreventiva(ManutencaoExecutionRequestDTO dto) {
         Equipamento equipamento = equipamentoRepository.findByPatrimonio(dto.getPatrimonio())
@@ -51,7 +47,11 @@ public class ManutencaoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Técnico responsável não encontrado no sistema."));
 
         LocalDateTime agora = LocalDateTime.now();
-        String hashCalculado = gerarHashLaudoSha256(equipamento.getPatrimonio(), tecnico.getMatricula(), agora.toString());
+        String hashCalculado = SHA256GeneratorUtil.gerarHashSha256(
+                equipamento.getPatrimonio(),
+                tecnico.getMatricula(),
+                agora.toString()
+        );
 
         ManutencaoPreventiva manutencao = ManutencaoPreventiva.builder()
                 .equipamento(equipamento)
@@ -65,21 +65,19 @@ public class ManutencaoService {
                 .itens(new ArrayList<>())
                 .build();
 
-        // Processa cada item do checklist submetido
         for (var itemDto : dto.getItens()) {
             ItemManutencaoExecutado itemExecutado = ItemManutencaoExecutado.builder()
                     .manutencao(manutencao)
                     .nomeServico(itemDto.getNomeServico())
-                    .executado(ExecucaoServicoEnum.valueOf(itemDto.getExecutado().replace(" ", "_").toUpperCase()))
-                    .periodoAplicado(PeriodicidadeEnum.valueOf(itemDto.getPeriodo().toUpperCase()))
-                    .situacao(SituacaoServicoEnum.valueOf(itemDto.getSituacao().replace(" ", "_").toUpperCase()))
+                    .executado(ExecucaoServicoEnum.fromDescricao(itemDto.getExecutado()))
+                    .periodoAplicado(PeriodicidadeEnum.fromDescricao(itemDto.getPeriodo()))
+                    .situacao(SituacaoServicoEnum.fromDescricao(itemDto.getSituacao()))
                     .observacaoItem(itemDto.getObservacao())
                     .build();
 
             manutencao.getItens().add(itemExecutado);
         }
 
-        // Atualiza o status do equipamento no inventário
         equipamento.setStatusPreventiva(StatusPReventivaEnum.CONCLUIDO);
         equipamentoRepository.save(equipamento);
 
@@ -91,9 +89,6 @@ public class ManutencaoService {
         return mapToResponseDTO(salva);
     }
 
-    /**
-     * Consulta os detalhes de um laudo técnico completo por patrimônio.
-     */
     @Transactional(readOnly = true)
     public LaudoTecnicoResponseDTO buscarLaudoPorPatrimonio(String patrimonio) {
         ManutencaoPreventiva m = manutencaoRepository.findTopByEquipamentoPatrimonioOrderByDataExecucaoDesc(patrimonio)
@@ -124,21 +119,12 @@ public class ManutencaoService {
                 .build();
     }
 
-    private String gerarHashLaudoSha256(String patrimonio, String matricula, String timestamp) {
-        try {
-            String raw = patrimonio + ":" + matricula + ":" + timestamp;
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encodedhash = digest.digest(raw.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hexString = new StringBuilder(2 * encodedhash.length);
-            for (byte b : encodedhash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (Exception e) {
-            return "hash_default_" + System.currentTimeMillis();
-        }
+    @Transactional(readOnly = true)
+    public List<ManutencaoResponseDTO> listarTodas() {
+        return manutencaoRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
     private ManutencaoResponseDTO mapToResponseDTO(ManutencaoPreventiva m) {

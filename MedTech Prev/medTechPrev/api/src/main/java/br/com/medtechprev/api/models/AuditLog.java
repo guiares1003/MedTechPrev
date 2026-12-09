@@ -1,6 +1,7 @@
 package br.com.medtechprev.api.models;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 public class AuditLog {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,8 +34,8 @@ public class AuditLog {
     private LocalDateTime dataHora;
 
     @PrePersist
-    public void prePersist(){
-        if (this.dataHora == null){
+    public void prePersist() {
+        if (this.dataHora == null) {
             this.dataHora = LocalDateTime.now();
         }
     }

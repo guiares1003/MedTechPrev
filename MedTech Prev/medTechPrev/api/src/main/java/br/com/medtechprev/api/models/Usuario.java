@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -20,7 +21,7 @@ public class Usuario {
     @Column(name = "nome_completo", nullable = false, length = 150)
     private String nomeCompleto;
 
-    @Column(nullable= false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 50)
     private String matricula;
 
     @Enumerated(EnumType.STRING)
@@ -44,11 +45,9 @@ public class Usuario {
     private LocalDateTime criadoEm;
 
     @PrePersist
-    public void prePersist(){
-        if (this.criadoEm == null){
+    public void prePersist() {
+        if (this.criadoEm == null) {
             this.criadoEm = LocalDateTime.now();
         }
     }
-
-
 }

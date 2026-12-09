@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ServicoResponseDTO {
+
     private Long id;
     private String nomeServico;
     private String categoriaAplicavel;
@@ -20,3 +21,4 @@ public class ServicoResponseDTO {
     private String orientacoesTecnicas;
     private LocalDateTime criadoEm;
 }
+

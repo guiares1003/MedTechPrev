@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AuditLogResponseDTO {
+
     private Long id;
     private String horaFormatada;
     private LocalDateTime dataHora;
@@ -18,5 +19,4 @@ public class AuditLogResponseDTO {
     private String descricao;
     private String tipoEvento;
     private String usuarioEmail;
-
 }

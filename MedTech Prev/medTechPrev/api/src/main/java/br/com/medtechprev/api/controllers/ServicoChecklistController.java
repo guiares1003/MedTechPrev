@@ -1,7 +1,8 @@
 package br.com.medtechprev.api.controllers;
-import br.com.medtechprev.api.dto.ServicoChecklistDTO;
-import br.com.medtechprev.api.model.ServicoChecklist;
-import br.com.medtechprev.api.service.ServicoChecklistService;
+
+import br.com.medtechprev.api.dtos.request.ServicoCreateRequestDTO;
+import br.com.medtechprev.api.dtos.response.ServicoResponseDTO;
+import br.com.medtechprev.api.services.ServicoChecklistService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,41 +16,33 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class ServicoChecklistController {
-    private final ServicoChecklistService servicoService;
+
+    private final ServicoChecklistService servicoChecklistService;
 
     @GetMapping
-    public ResponseEntity<List<ServicoCheckList>> listarTodos(){
-        return ResponseEntity.ok(servicoService.listarTodos());
+    public ResponseEntity<List<ServicoResponseDTO>> listarTodos() {
+        return ResponseEntity.ok(servicoChecklistService.listarTodosServicos());
     }
 
-    @GetMapping
-    public ResponseEntity<List<ServicoChecklist>> ListarApenasAtivos(){
-        return ResponseEntity.ok(servicoService.listarApenasAtivos());
+    @GetMapping("/ativos")
+    public ResponseEntity<List<ServicoResponseDTO>> listarAtivos() {
+        return ResponseEntity.ok(servicoChecklistService.listarServicosAtivos());
     }
 
     @PostMapping
-    public ResponseEntity<ServicoChecklist> cadastrar(@Valid @RequestBody ServicoChecklistDTO dto){
-        ServicoChecklist novoServico = servicoService.salvar(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novoServico);
+    public ResponseEntity<ServicoResponseDTO> cadastrar(@Valid @RequestBody ServicoCreateRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(servicoChecklistService.cadastrarServico(dto));
     }
 
-    @PutMapping
-    public ResponseEntity<ServicoCheckList> atualizar(@PathVariable Long id, @Valid @RequestBody ServicoChecklist dto){
-        ServicoChecklist servicoAtualizado = servicoService.atualizar(id, dto);
-        return ResponseEntity.ok(servicoAtualizado);
-    }
-
-    @PatchMapping
-    public ResponseEntity<Void> alterarStatus(@PatchVariable Long id){
-        servicoService.alternarStatusAtivo(id);
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<Void> alternarStatus(@PathVariable Long id) {
+        servicoChecklistService.alternarStatusServico(id);
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping
-    public ResponseEntity<Void> deletar(@PathVariable Long id){
-        servicoService.deletar(id);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        servicoChecklistService.excluirServico(id);
         return ResponseEntity.noContent().build();
     }
 }
-
-

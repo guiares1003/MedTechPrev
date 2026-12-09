@@ -11,13 +11,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegisterOperatorRequestDTO {
-    @NotBlank(message = "o nome completo é obrigatório")
+
+    @NotBlank(message = "O nome completo é obrigatório.")
     private String nome;
 
     @NotBlank(message = "A matrícula ou crachá é obrigatório.")
     private String matricula;
 
-    @NotBlank(message = "O cargo/função é obrigatório")
+    @NotBlank(message = "O cargo/função é obrigatório.")
     private String cargo;
 
     @NotBlank(message = "O setor de alocação é obrigatório.")
@@ -34,6 +35,6 @@ public class RegisterOperatorRequestDTO {
     private String confirmarSenha;
 
     @NotNull(message = "O aceite dos termos de segurança é obrigatório.")
-    @AssertTrue (message = "Você precisa aceitar os termos de segurança para se cadastrar.")
-    private boolean termosAceitos;
+    @AssertTrue(message = "Você precisa aceitar os termos de segurança para se cadastrar.")
+    private Boolean termosAceitos;
 }

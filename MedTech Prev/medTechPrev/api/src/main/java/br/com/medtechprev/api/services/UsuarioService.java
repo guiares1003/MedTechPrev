@@ -1,14 +1,18 @@
 package br.com.medtechprev.api.services;
 
+import br.com.medtechprev.api.dtos.request.UsuarioUpdateDTO;
+import br.com.medtechprev.api.dtos.response.UsuarioResponseDTO;
 import br.com.medtechprev.api.exceptions.BusinessRuleException;
 import br.com.medtechprev.api.exceptions.ResourceNotFoundException;
 import br.com.medtechprev.api.models.Usuario;
+import br.com.medtechprev.api.models.enums.PerfilUsuarioEnum;
 import br.com.medtechprev.api.repositories.UsuarioRepoistory;
+import br.com.medtechprev.api.utils.PasswordValidatorUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -16,6 +20,21 @@ import java.util.List;
 public class UsuarioService {
 
     private final UsuarioRepoistory usuarioRepository;
+    private final AuditLogService auditLogService;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDTO> listarTodos() {
+        return usuarioRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponseDTO buscarDtoPorId(Long id) {
+        return mapToResponseDTO(buscarPorId(id));
+    }
 
     @Transactional(readOnly = true)
     public Usuario buscarPorId(Long id) {
@@ -29,54 +48,53 @@ public class UsuarioService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado para o e-mail: " + email));
     }
 
-    /**
-     * Valida as 5 regras rígidas de segurança de senha hospitalares:
-     * 1. Mínimo 6 caracteres
-     * 2. Pelo menos 1 letra Maiúscula e 1 Minúscula
-     * 3. Pelo menos 1 caractere especial (!@#$%^&*...)
-     * 4. Sem partes do nome completo do usuário
-     * 5. Sem sequências numéricas ou alfabéticas (123, abc, qwerty)
-     */
-    public void validarRegrasSenha(String senha, String nomeCompleto) {
-        if (senha == null || senha.length() < 6) {
-            throw new BusinessRuleException("A senha deve possuir no mínimo 6 caracteres.");
+    @Transactional
+    public UsuarioResponseDTO atualizarUsuario(Long id, UsuarioUpdateDTO dto) {
+        Usuario usuario = buscarPorId(id);
+
+        if (!usuario.getEmail().equalsIgnoreCase(dto.getEmail()) && usuarioRepository.existsByEmail(dto.getEmail())) {
+            throw new BusinessRuleException("Já existe outro operador utilizando o e-mail informado.");
         }
 
-        boolean hasUpper = senha.matches(".*[A-Z].*");
-        boolean hasLower = senha.matches(".*[a-z].*");
-        boolean hasSpecial = senha.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*");
+        usuario.setNomeCompleto(dto.getNomeCompleto());
+        usuario.setSetorAlocacao(dto.getSetorAlocacao());
+        usuario.setEmail(dto.getEmail());
 
-        if (!hasUpper) {
-            throw new BusinessRuleException("A senha deve conter ao menos 1 letra maiúscula.");
-        }
-        if (!hasLower) {
-            throw new BusinessRuleException("A senha deve conter ao menos 1 letra minúscula.");
-        }
-        if (!hasSpecial) {
-            throw new BusinessRuleException("A senha deve conter ao menos 1 caractere especial (!, @, #, $, %, &...).");
+        if (dto.getCargo() != null && !dto.getCargo().isBlank()) {
+            usuario.setCargo(PerfilUsuarioEnum.fromString(dto.getCargo()));
         }
 
-        // Regra: Sem partes do nome
-        if (nomeCompleto != null && !nomeCompleto.isBlank()) {
-            List<String> partesNome = Arrays.stream(nomeCompleto.toLowerCase().split("\\s+"))
-                    .filter(p -> p.length() >= 3)
-                    .toList();
-
-            String senhaLower = senha.toLowerCase();
-            for (String parte : partesNome) {
-                if (senhaLower.contains(parte)) {
-                    throw new BusinessRuleException("A senha não pode conter partes do seu nome ('" + parte + "').");
-                }
-            }
+        if (dto.getNovaSenha() != null && !dto.getNovaSenha().isBlank()) {
+            PasswordValidatorUtil.validarRegrasSenha(dto.getNovaSenha(), dto.getNomeCompleto());
+            usuario.setSenhaHash(passwordEncoder.encode(dto.getNovaSenha()));
         }
 
-        // Regra: Sem sequências óbvias
-        String lowerSenha = senha.toLowerCase();
-        String[] sequenciasProibidas = {"123", "321", "abc", "cba", "qwerty", "asdf"};
-        for (String seq : sequenciasProibidas) {
-            if (lowerSenha.contains(seq)) {
-                throw new BusinessRuleException("A senha não pode conter sequências óbvias (" + seq + ").");
-            }
-        }
+        usuarioRepository.save(usuario);
+        auditLogService.registrarLog(usuario, "info", "Perfil Atualizado", "Dados cadastrais de " + usuario.getNomeCompleto() + " atualizados.");
+
+        return mapToResponseDTO(usuario);
+    }
+
+    @Transactional
+    public void alternarStatus(Long id) {
+        Usuario usuario = buscarPorId(id);
+        usuario.setStatus(!usuario.getStatus());
+        usuarioRepository.save(usuario);
+
+        auditLogService.registrarLog(usuario, "warning", "Status de Operador Alterado",
+                "Operador " + usuario.getNomeCompleto() + " agora está " + (usuario.getStatus() ? "Ativo" : "Inativo"));
+    }
+
+    public UsuarioResponseDTO mapToResponseDTO(Usuario usuario) {
+        return UsuarioResponseDTO.builder()
+                .id(usuario.getId())
+                .nomeCompleto(usuario.getNomeCompleto())
+                .matricula(usuario.getMatricula())
+                .cargo(usuario.getCargo() != null ? usuario.getCargo().getDescricao() : "-")
+                .setorAlocacao(usuario.getSetorAlocacao())
+                .email(usuario.getEmail())
+                .status(usuario.getStatus())
+                .criadoEm(usuario.getCriadoEm())
+                .build();
     }
 }

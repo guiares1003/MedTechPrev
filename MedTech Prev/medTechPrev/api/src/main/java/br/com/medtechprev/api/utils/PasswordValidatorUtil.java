@@ -8,17 +8,8 @@ import java.util.List;
 public class PasswordValidatorUtil {
 
     private PasswordValidatorUtil() {
-        // Construtor privado para classe utilitária estática
     }
 
-    /**
-     * Valida as 5 regras rígidas de segurança de senha hospitalares:
-     * 1. Mínimo 6 caracteres
-     * 2. Pelo menos 1 letra Maiúscula e 1 Minúscula
-     * 3. Pelo menos 1 caractere especial (!@#$%^&*...)
-     * 4. Sem partes do nome completo do usuário
-     * 5. Sem sequências numéricas ou alfabéticas (123, abc, qwerty)
-     */
     public static void validarRegrasSenha(String senha, String nomeCompleto) {
         if (senha == null || senha.length() < 6) {
             throw new BusinessRuleException("A senha deve possuir no mínimo 6 caracteres.");
@@ -38,7 +29,6 @@ public class PasswordValidatorUtil {
             throw new BusinessRuleException("A senha deve conter ao menos 1 caractere especial (!, @, #, $, %, &...).");
         }
 
-        // Regra 4: Sem partes do nome completo
         if (nomeCompleto != null && !nomeCompleto.isBlank()) {
             List<String> partesNome = Arrays.stream(nomeCompleto.toLowerCase().split("\\s+"))
                     .filter(p -> p.length() >= 3)
@@ -52,7 +42,6 @@ public class PasswordValidatorUtil {
             }
         }
 
-        // Regra 5: Sem sequências numéricas ou alfabéticas consecutivas
         String lowerSenha = senha.toLowerCase();
         for (int i = 0; i < lowerSenha.length() - 2; i++) {
             char c1 = lowerSenha.charAt(i);

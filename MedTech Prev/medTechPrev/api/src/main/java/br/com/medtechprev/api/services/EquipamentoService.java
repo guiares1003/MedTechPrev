@@ -1,9 +1,11 @@
 package br.com.medtechprev.api.services;
+
 import br.com.medtechprev.api.dtos.request.EquipamentoCreateRequestDTO;
 import br.com.medtechprev.api.dtos.response.EquipamentoResponseDTO;
 import br.com.medtechprev.api.exceptions.BusinessRuleException;
 import br.com.medtechprev.api.exceptions.ResourceNotFoundException;
 import br.com.medtechprev.api.models.Equipamento;
+import br.com.medtechprev.api.models.ManutencaoPreventiva;
 import br.com.medtechprev.api.models.enums.CategoriaEquipamentoEnum;
 import br.com.medtechprev.api.models.enums.PeriodicidadeEnum;
 import br.com.medtechprev.api.models.enums.StatusPReventivaEnum;
@@ -54,14 +56,15 @@ public class EquipamentoService {
                 .fabricante(dto.getFabricante())
                 .setorHospitalar(dto.getSetorHospitalar())
                 .ipHostname(dto.getIpHostname() != null && !dto.getIpHostname().isBlank() ? dto.getIpHostname() : "DHCP / Dinâmico")
-                .periodicidade(PeriodicidadeEnum.valueOf(dto.getPeriodicidade().toUpperCase()))
+                .periodicidade(PeriodicidadeEnum.fromDescricao(dto.getPeriodicidade()))
                 .statusPreventiva(StatusPReventivaEnum.PENDENTE)
                 .statusAtivo(true)
                 .descricaoAlocacao(dto.getDescricaoAlocacao())
                 .build();
 
         equipamentoRepository.save(equipamento);
-        auditLogService.registrarLog(null, "info", "Equipamento Mapeado", "Novo ativo #" + equipamento.getPatrimonio() + " (" + equipamento.getModelo() + ") cadastrado.");
+        auditLogService.registrarLog(null, "info", "Equipamento Mapeado",
+                "Novo ativo #" + equipamento.getPatrimonio() + " (" + equipamento.getModelo() + ") cadastrado.");
 
         return mapToResponseDTO(equipamento);
     }
@@ -74,7 +77,8 @@ public class EquipamentoService {
         eq.setStatusAtivo(!eq.getStatusAtivo());
         equipamentoRepository.save(eq);
 
-        auditLogService.registrarLog(null, "warning", "Status de Ativo Alterado", "Status do equipamento #" + patrimonio + " alterado para: " + (eq.getStatusAtivo() ? "Ativo" : "Inativo"));
+        auditLogService.registrarLog(null, "warning", "Status de Ativo Alterado",
+                "Status do equipamento #" + patrimonio + " alterado para: " + (eq.getStatusAtivo() ? "Ativo" : "Inativo"));
     }
 
     @Transactional(readOnly = true)
@@ -103,9 +107,8 @@ public class EquipamentoService {
                 .statusPreventiva(eq.getStatusPreventiva().getCodigo())
                 .statusAtivo(eq.getStatusAtivo())
                 .descricaoAlocacao(eq.getDescricaoAlocacao())
-                .dataUltimaPreventiva(ultimaManutencao.map(m -> m.getDataExecucao()).orElse(null))
+                .dataUltimaPreventiva(ultimaManutencao.map(ManutencaoPreventiva::getDataExecucao).orElse(null))
                 .tecnicoUltimaPreventiva(ultimaManutencao.map(m -> m.getUsuario().getNomeCompleto()).orElse("-"))
                 .build();
     }
 }
-

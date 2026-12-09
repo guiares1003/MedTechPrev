@@ -14,10 +14,11 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class AuditLogService {
+
     private final AuditLogRepository auditLogRepository;
 
     @Transactional
-    public void registrarLog(Usuario usuario, String tipoEvento, String tituloAcao, String descricao){
+    public void registrarLog(Usuario usuario, String tipoEvento, String tituloAcao, String descricao) {
         AuditLog log = AuditLog.builder()
                 .usuario(usuario)
                 .tipoEvento(tipoEvento)
@@ -28,14 +29,14 @@ public class AuditLogService {
     }
 
     @Transactional(readOnly = true)
-    public List<AuditLogResponseDTO> buscarLogsRecentes(){
+    public List<AuditLogResponseDTO> buscarLogsRecentes() {
         return auditLogRepository.findTop20ByOrderByDataHoraDesc()
                 .stream()
                 .map(this::mapToResponseDTO)
                 .toList();
     }
 
-    private AuditLogResponseDTO mapToResponseDTO(AuditLog log){
+    private AuditLogResponseDTO mapToResponseDTO(AuditLog log) {
         return AuditLogResponseDTO.builder()
                 .id(log.getId())
                 .horaFormatada(log.getDataHora().format(DateTimeFormatter.ofPattern("HH:mm:ss")))
@@ -46,6 +47,4 @@ public class AuditLogService {
                 .usuarioEmail(log.getUsuario() != null ? log.getUsuario().getEmail() : "SISTEMA")
                 .build();
     }
-
 }
-

@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ManutencaoResponseDTO {
+
     private Long id;
     private String patrimonioEquipamento;
     private String modeloEquipamento;

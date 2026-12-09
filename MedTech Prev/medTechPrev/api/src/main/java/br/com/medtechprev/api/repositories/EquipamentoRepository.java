@@ -10,6 +10,7 @@ import java.util.Optional;
 
 @Repository
 public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> {
+
     Optional<Equipamento> findByPatrimonio(String patrimonio);
 
     Optional<Equipamento> findByNumeroSerie(String numeroSerie);
