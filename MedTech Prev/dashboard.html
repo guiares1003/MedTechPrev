@@ -232,7 +232,7 @@
                             <span class="text-xs text-blue-400 font-medium flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> Rastreável</span>
                         </div>
                         <div class="mt-3 text-[11px] text-slate-400 flex items-center justify-between border-t border-slate-700/50 pt-2">
-                            <span>Exportação: <b>Apache POI (.xlsx)</b></span>
+                            <span>Exportação: <b>Relatório Semestral</b></span>
                         </div>
                     </div>
                 </div>
@@ -329,7 +329,7 @@
                         </div>
                         <button onclick="downloadExcel()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all">
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                            <span>Baixar Planilha Semestral (.XLSX)</span>
+                            <span>Baixar Planilha Semestral</span>
                         </button>
                         <p class="text-[10px] text-center text-slate-400 mt-2">Última atualização: <span id="lastBackupTime">Sincronizado</span></p>
                     </div>
@@ -450,9 +450,9 @@
             }
 
             const urlParams = new URLSearchParams(window.location.search);
-            const execId = urlParams.get('exec');
-            if (execId) {
-                executeChecklistFor(execId);
+            const execPatrimonio = urlParams.get('exec');
+            if (execPatrimonio) {
+                executeChecklistFor(execPatrimonio);
             }
         };
 
@@ -471,11 +471,15 @@
                 const [equipamentos, servicosAtivos, logs] = await Promise.all([
                     apiFetch('/equipamentos'),
                     apiFetch('/servicos-checklist/ativos'),
-                    apiFetch('/relatorios/audit-logs').catch(() => [])
+                    apiFetch('/relatorios/auditoria/logs').catch(() => [])
                 ]);
 
                 equipmentData = Array.isArray(equipamentos) ? equipamentos : [];
-                activeServicesList = Array.isArray(servicosAtivos) ? servicosAtivos : [];
+                activeServicesList = (Array.isArray(servicosAtivos) ? servicosAtivos : []).sort((a, b) => {
+                    const ordA = a.ordem != null ? a.ordem : Number.MAX_SAFE_INTEGER;
+                    const ordB = b.ordem != null ? b.ordem : Number.MAX_SAFE_INTEGER;
+                    return ordA !== ordB ? ordA - ordB : a.id - b.id;
+                });
                 const auditLogs = Array.isArray(logs) ? logs : [];
 
                 updateDashboardKPIs(auditLogs.length);
@@ -551,9 +555,9 @@
 
                 const pat = String(item.patrimonio || item.id || '').toLowerCase();
                 const mod = (item.modelo || item.nome || '').toLowerCase();
-                const sec = (item.setor || '').toLowerCase();
+                const sec = (item.setorHospitalar || item.setor || '').toLowerCase();
                 const ser = (item.numeroSerie || '').toLowerCase();
-                const ip = (item.enderecoIp || '').toLowerCase();
+                const ip = (item.ipHostname || item.enderecoIp || '').toLowerCase();
 
                 const matchesSearch = pat.includes(searchValue) || mod.includes(searchValue) || sec.includes(searchValue) || ser.includes(searchValue) || ip.includes(searchValue);
                 return matchesTab && matchesSearch;
@@ -568,9 +572,11 @@
 
             filtered.forEach(item => {
                 const statusNorm = normalizeEquipStatus(item);
-                const pat = item.patrimonio || item.id;
+                const pat = String(item.patrimonio || item.id);
+                const safePat = pat.replace(/'/g, "\\'");
                 const modelo = item.modelo || item.nome;
                 const serial = item.numeroSerie || '-';
+                const setor = item.setorHospitalar || item.setor || '-';
                 const lastDate = item.ultimaPreventiva || 'Pendente no ciclo';
 
                 const tr = document.createElement('tr');
@@ -585,15 +591,15 @@
 
                 const actionBtns = statusNorm === 'concluido'
                     ? `<div class="flex items-center justify-end gap-1.5">
-                         <button onclick="viewReport('${item.id}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg border border-slate-700 text-[11px] font-medium transition-colors">Ver Laudo</button>
-                         <button onclick="executeChecklistFor('${item.id}')" title="Nova Preventiva" class="p-1 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-blue-400 rounded-lg border border-slate-700 transition-colors"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                         <button onclick="viewReport('${safePat}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg border border-slate-700 text-[11px] font-medium transition-colors">Ver Laudo</button>
+                         <button onclick="executeChecklistFor('${safePat}')" title="Nova Preventiva" class="p-1 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-blue-400 rounded-lg border border-slate-700 transition-colors"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
                        </div>`
-                    : `<button onclick="executeChecklistFor('${item.id}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[11px] font-medium transition-colors shadow-sm">Executar Checklist</button>`;
+                    : `<button onclick="executeChecklistFor('${safePat}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[11px] font-medium transition-colors shadow-sm">Executar Checklist</button>`;
 
                 tr.innerHTML = `
                     <td class="py-3 px-4 font-mono text-slate-400">#${pat}</td>
                     <td class="py-3 px-4 font-medium text-slate-200">${modelo}<br><span class="text-[10px] text-slate-500 font-mono">SN: ${serial}</span></td>
-                    <td class="py-3 px-4 text-slate-400">${item.setor || '-'}</td>
+                    <td class="py-3 px-4 text-slate-400">${setor}</td>
                     <td class="py-3 px-4 text-slate-400">${lastDate}</td>
                     <td class="py-3 px-4">${statusBadge}</td>
                     <td class="py-3 px-4 text-right">${actionBtns}</td>
@@ -722,19 +728,28 @@
             select.innerHTML = '<option value="">Selecione o equipamento...</option>';
             equipmentData.forEach(item => {
                 if (item.ativo !== false) {
+                    const pat = String(item.patrimonio || item.id);
+                    const setor = item.setorHospitalar || item.setor || '-';
                     const option = document.createElement('option');
-                    option.value = item.id;
-                    option.textContent = `#${item.patrimonio || item.id} - ${item.modelo || item.nome} (${item.setor})`;
+                    option.value = pat;
+                    option.textContent = `#${pat} - ${item.modelo || item.nome} (${setor})`;
                     select.appendChild(option);
                 }
             });
         }
 
-        function updateAssetInfo(assetId) {
-            const item = equipmentData.find(e => String(e.id) === String(assetId));
+        function findEquipmentByKey(key) {
+            return equipmentData.find(e => String(e.patrimonio) === String(key) || String(e.id) === String(key));
+        }
+
+        function updateAssetInfo(assetKey) {
+            const item = findEquipmentByKey(assetKey);
             if (item) {
-                document.getElementById('lblAssetSerial').textContent = `#${item.patrimonio || item.id} | ${item.modelo || item.nome} | SN: ${item.numeroSerie || '-'}`;
-                document.getElementById('lblAssetDesc').textContent = `${item.setor} — ${item.descricao || 'Sem observações de alocação.'}`;
+                const pat = item.patrimonio || item.id;
+                const setor = item.setorHospitalar || item.setor || '-';
+                const desc = item.descricaoAlocacao || item.descricao || 'Sem observações de alocação.';
+                document.getElementById('lblAssetSerial').textContent = `#${pat} | ${item.modelo || item.nome} | SN: ${item.numeroSerie || '-'}`;
+                document.getElementById('lblAssetDesc').textContent = `${setor} — ${desc}`;
             } else {
                 document.getElementById('lblAssetSerial').textContent = 'Selecione um equipamento acima...';
                 document.getElementById('lblAssetDesc').textContent = '-';
@@ -749,20 +764,23 @@
             openModal('maintenanceModal');
         }
 
-        function executeChecklistFor(assetId) {
+        function executeChecklistFor(patrimonio) {
             prepareActiveChecklistState();
+            const item = findEquipmentByKey(patrimonio);
+            const val = item ? String(item.patrimonio || item.id) : String(patrimonio);
             const select = document.getElementById('formAsset');
-            select.value = assetId;
-            updateAssetInfo(assetId);
+            select.value = val;
+            updateAssetInfo(val);
             openModal('maintenanceModal');
         }
 
         async function handleMaintenanceSubmit(event) {
             event.preventDefault();
-            const equipamentoId = Number(document.getElementById('formAsset').value);
+            const selectedPatrimonio = document.getElementById('formAsset').value;
+            const eq = findEquipmentByKey(selectedPatrimonio);
             const parecerTecnico = document.getElementById('formGeneralNotes').value.trim() || 'Manutenção preventiva concluída dentro dos padrões.';
 
-            if (!equipamentoId) {
+            if (!eq) {
                 showToast('Selecione um equipamento válido.', 'error');
                 return;
             }
@@ -773,18 +791,20 @@
             lucide.createIcons();
 
             try {
-                await apiFetch('/manutencoes', {
+                await apiFetch('/manutencoes/executar', {
                     method: 'POST',
                     body: JSON.stringify({
-                        equipamentoId,
+                        patrimonio: String(eq.patrimonio),
+                        equipamentoId: eq.id,
                         usuarioId: currentSession.id,
                         tecnicoResponsavel: currentSession.name,
                         parecerTecnico,
+                        observacoesGerais: parecerTecnico,
                         itens: activeChecklistState.map(i => ({
                             servicoId: i.servicoId,
                             nomeServico: i.nomeServico,
-                            execucao: i.execucao,
-                            periodicidade: i.periodicidade,
+                            executado: i.execucao,
+                            periodo: i.periodicidade,
                             situacao: i.situacao,
                             observacao: i.observacao
                         }))
@@ -804,17 +824,18 @@
         }
 
         // ==================== LAUDO TÉCNICO ====================
-        async function viewReport(equipamentoId) {
-            const target = equipmentData.find(i => String(i.id) === String(equipamentoId));
+        async function viewReport(patrimonio) {
+            const target = findEquipmentByKey(patrimonio);
             if (!target) return;
 
-            document.getElementById('reportSubtitle').textContent = `Patrimônio #${target.patrimonio || target.id} — ${target.modelo || target.nome}`;
+            const pat = String(target.patrimonio || patrimonio);
+            document.getElementById('reportSubtitle').textContent = `Patrimônio #${pat} — ${target.modelo || target.nome}`;
             document.getElementById('reportSha256Hash').textContent = 'Consultando assinatura digital...';
             document.getElementById('reportModalBody').innerHTML = `<p class="text-center py-6 text-slate-400">Carregando laudo técnico do banco de dados...</p>`;
             openModal('reportModal');
 
             try {
-                const laudo = await apiFetch(`/manutencoes/equipamento/${equipamentoId}/ultimo-laudo`);
+                const laudo = await apiFetch(`/manutencoes/laudo/${encodeURIComponent(pat)}`);
                 renderReportModalContent(target, laudo);
             } catch {
                 renderReportModalContent(target, null);
@@ -825,23 +846,27 @@
             const modalBody = document.getElementById('reportModalBody');
             const hashEl = document.getElementById('reportSha256Hash');
 
-            const itens = laudo && Array.isArray(laudo.itens) ? laudo.itens : [];
+            const itens = laudo && (Array.isArray(laudo.itens) ? laudo.itens : Array.isArray(laudo.itensChecklist) ? laudo.itensChecklist : []);
             const tecnico = (laudo && laudo.tecnicoResponsavel) || currentSession.name;
-            const dataExec = (laudo && laudo.dataHoraExecucao) || equipamento.ultimaPreventiva || '-';
-            const parecer = (laudo && laudo.parecerTecnico) || 'Preventiva homologada no ciclo atual.';
-            const hash = (laudo && laudo.hashAssinaturaSha256) || 'Assinatura pendente de nova emissão';
+            const dataExec = (laudo && (laudo.dataHoraExecucao || laudo.dataExecucao)) || equipamento.ultimaPreventiva || '-';
+            const parecer = (laudo && (laudo.parecerTecnico || laudo.observacoesGerais)) || 'Preventiva homologada no ciclo atual.';
+            const hash = (laudo && (laudo.hashAssinaturaSha256 || laudo.hashAssinatura)) || 'Assinatura pendente de nova emissão';
+            const setor = equipamento.setorHospitalar || equipamento.setor || '-';
+            const desc = equipamento.descricaoAlocacao || equipamento.descricao || '';
 
             hashEl.textContent = `Hash SHA-256: ${hash}`;
 
             const servicesRowsHTML = itens.length > 0
                 ? itens.map(s => {
-                    const execOk = (s.execucao || '').toLowerCase() === 'feito';
+                    const execVal = s.executado || s.execucao || '-';
+                    const periodVal = s.periodo || s.periodicidade || '-';
+                    const execOk = execVal.toLowerCase() === 'feito';
                     const sitOk = (s.situacao || '').toLowerCase() === 'ok';
                     return `
                         <tr class="border-b border-slate-800">
                             <td class="py-2.5 px-3 font-medium text-slate-200">${s.nomeServico}</td>
-                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] border ${execOk ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20'}">${s.execucao}</span></td>
-                            <td class="py-2.5 px-3 text-slate-400">${s.periodicidade}</td>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] border ${execOk ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20'}">${execVal}</span></td>
+                            <td class="py-2.5 px-3 text-slate-400">${periodVal}</td>
                             <td class="py-2.5 px-3 ${sitOk ? 'text-emerald-400' : 'text-red-400 font-semibold'}">${s.situacao}</td>
                             <td class="py-2.5 px-3 text-slate-400 italic">${s.observacao || 'Sem observações.'}</td>
                         </tr>
@@ -853,7 +878,7 @@
                 <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700/60 space-y-2">
                     <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-4 h-4"></i> Identificação do Ativo</h4>
                     <p><b class="text-slate-200">Equipamento / Série:</b> #${equipamento.patrimonio || equipamento.id} | ${equipamento.modelo || equipamento.nome} | SN: ${equipamento.numeroSerie || '-'}</p>
-                    <p><b class="text-slate-200">Localização:</b> ${equipamento.setor} — ${equipamento.descricao || ''}</p>
+                    <p><b class="text-slate-200">Localização:</b> ${setor} ${desc ? '— ' + desc : ''}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-700/50 text-[11px]">
                         <p><b class="text-slate-400">Técnico Responsável:</b> ${tecnico}</p>
                         <p><b class="text-slate-400">Data de Execução:</b> ${dataExec}</p>

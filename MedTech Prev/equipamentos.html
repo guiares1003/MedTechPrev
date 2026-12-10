@@ -171,17 +171,17 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">Categoria</label>
-                                <select id="eqCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
-                                    <option value="IMPRESSORA">Impressora Laser</option>
-                                    <option value="DESKTOP">Desktop / Workstation</option>
-                                    <option value="SERVIDOR">Servidor / Switch</option>
-                                    <option value="OUTRO">Coletor / Periférico</option>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Categoria *</label>
+                                <select id="eqCategory" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option value="impressora">Impressora Laser</option>
+                                    <option value="desktop">Desktop / Workstation</option>
+                                    <option value="servidor">Servidor / Switch</option>
+                                    <option value="outro">Coletor / Periférico</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">Fabricante</label>
-                                <select id="eqBrand" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Fabricante *</label>
+                                <select id="eqBrand" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
                                     <option value="HP">HP</option>
                                     <option value="Dell">Dell</option>
                                     <option value="Lenovo">Lenovo</option>
@@ -194,8 +194,8 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">Setor Hospitalar</label>
-                                <select id="eqSector" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Setor Hospitalar *</label>
+                                <select id="eqSector" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
                                     <option value="UTI Adulto">UTI Adulto</option>
                                     <option value="Bloco B - Recepção">Bloco B - Recepção</option>
                                     <option value="Farmácia Central">Farmácia Central</option>
@@ -212,8 +212,8 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Periodicidade Preventiva</label>
-                            <select id="eqPeriodicity" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Periodicidade Preventiva *</label>
+                            <select id="eqPeriodicity" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
                                 <option value="SEMESTRAL">Semestral</option>
                                 <option value="MENSAL">Mensal</option>
                                 <option value="ANUAL">Anual</option>
@@ -254,7 +254,7 @@
                                         <th class="py-3 px-4">Patrimônio</th>
                                         <th class="py-3 px-4">Modelo / Marca</th>
                                         <th class="py-3 px-4">Setor</th>
-                                        <th class="py-3 px-4">IP</th>
+                                        <th class="py-3 px-4">IP / Hostname</th>
                                         <th class="py-3 px-4">Status</th>
                                         <th class="py-3 px-4 text-right">Ações</th>
                                     </tr>
@@ -268,61 +268,6 @@
                 </div>
             </div>
         </main>
-    </div>
-
-    <!-- Modal Edição de Equipamento -->
-    <div id="editEquipmentModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                    <i data-lucide="pencil" class="w-4 h-4 text-blue-400"></i> Editar Equipamento
-                </h3>
-                <button onclick="closeEditEquipmentModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <form onsubmit="handleUpdateEquipment(event)" class="space-y-3">
-                <input type="hidden" id="editEqId">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Patrimônio *</label>
-                        <input type="text" id="editEqPatrimony" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Nº de Série *</label>
-                        <input type="text" id="editEqSerial" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Modelo *</label>
-                    <input type="text" id="editEqModel" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Setor</label>
-                        <select id="editEqSector" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
-                            <option value="UTI Adulto">UTI Adulto</option>
-                            <option value="Bloco B - Recepção">Bloco B - Recepção</option>
-                            <option value="Farmácia Central">Farmácia Central</option>
-                            <option value="Pronto Socorro">Pronto Socorro</option>
-                            <option value="Centro Cirúrgico">Centro Cirúrgico</option>
-                            <option value="Radiologia / Tomografia">Radiologia / Tomografia</option>
-                            <option value="Telessaúde - Antenor Duarte">Telessaúde - Antenor Duarte</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">IP / Hostname</label>
-                        <input type="text" id="editEqIp" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Descrição / Localização</label>
-                    <textarea id="editEqDesc" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs text-slate-100"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeEditEquipmentModal()" class="px-3.5 py-2 rounded-xl text-xs text-slate-400 hover:bg-slate-800">Cancelar</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white">Salvar Alterações</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -355,10 +300,10 @@
             const modelo = document.getElementById('eqModel').value.trim();
             const categoria = document.getElementById('eqCategory').value;
             const fabricante = document.getElementById('eqBrand').value;
-            const setor = document.getElementById('eqSector').value;
-            const enderecoIp = document.getElementById('eqIp').value.trim() || 'DHCP';
+            const setorHospitalar = document.getElementById('eqSector').value;
+            const ipHostname = document.getElementById('eqIp').value.trim() || 'DHCP';
             const periodicidade = document.getElementById('eqPeriodicity').value;
-            const descricao = document.getElementById('eqDesc').value.trim();
+            const descricaoAlocacao = document.getElementById('eqDesc').value.trim();
 
             const btn = document.getElementById('btnSaveEquipment');
             btn.disabled = true;
@@ -370,13 +315,12 @@
                         patrimonio,
                         numeroSerie,
                         modelo,
-                        nome: modelo,
                         categoria,
                         fabricante,
-                        setor,
-                        enderecoIp,
+                        setorHospitalar,
+                        ipHostname,
                         periodicidade,
-                        descricao
+                        descricaoAlocacao
                     })
                 });
 
@@ -406,8 +350,8 @@
                 const matchesCat = activeEqFilter === 'all' || normalizeCategory(item) === activeEqFilter;
                 const pat = String(item.patrimonio || item.id || '').toLowerCase();
                 const mod = (item.modelo || item.nome || '').toLowerCase();
-                const sec = (item.setor || '').toLowerCase();
-                const ip = (item.enderecoIp || '').toLowerCase();
+                const sec = (item.setorHospitalar || item.setor || '').toLowerCase();
+                const ip = (item.ipHostname || item.enderecoIp || '').toLowerCase();
                 return matchesCat && (pat.includes(searchTxt) || mod.includes(searchTxt) || sec.includes(searchTxt) || ip.includes(searchTxt));
             });
 
@@ -427,20 +371,21 @@
                     ? `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[10px]">Ativo</span>`
                     : `<span class="bg-slate-700 text-slate-400 px-2 py-0.5 rounded-full text-[10px]">Inativo</span>`;
 
+                const pat = item.patrimonio || item.id;
+                const setor = item.setorHospitalar || item.setor || '-';
+                const ip = item.ipHostname || item.enderecoIp || '-';
+
                 tr.innerHTML = `
-                    <td class="py-3 px-4 font-mono text-slate-400">#${item.patrimonio || item.id}</td>
+                    <td class="py-3 px-4 font-mono text-slate-400">#${pat}</td>
                     <td class="py-3 px-4 font-medium text-slate-200">${item.modelo || item.nome}<br><span class="text-[10px] text-slate-500 font-mono">SN: ${item.numeroSerie || '-'} (${item.fabricante || '-'})</span></td>
-                    <td class="py-3 px-4 text-slate-400">${item.setor || '-'}</td>
-                    <td class="py-3 px-4 font-mono text-slate-400">${item.enderecoIp || '-'}</td>
+                    <td class="py-3 px-4 text-slate-400">${setor}</td>
+                    <td class="py-3 px-4 font-mono text-slate-400">${ip}</td>
                     <td class="py-3 px-4">${statusBadge}</td>
                     <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <a href="dashboard.html?exec=${item.id}" title="Iniciar Preventiva" class="inline-block p-1 bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white rounded-lg border border-blue-500/30 mr-1">
+                        <a href="dashboard.html?exec=${encodeURIComponent(pat)}" title="Iniciar Preventiva" class="inline-block p-1 bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white rounded-lg border border-blue-500/30 mr-1">
                             <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
                         </a>
-                        <button onclick="openEditEquipmentModal(${item.id})" title="Editar" class="p-1 bg-slate-800 text-slate-400 hover:text-blue-400 rounded-lg border border-slate-700 mr-1">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button onclick="toggleEquipmentStatus(${item.id}, '${item.patrimonio || item.id}')" title="Alternar Status" class="p-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-700">
+                        <button onclick="toggleEquipmentStatus('${String(pat).replace(/'/g, "\\'")}')" title="Alternar Status" class="p-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-700">
                             <i data-lucide="power" class="w-3.5 h-3.5 ${isAtivo ? 'text-emerald-400' : 'text-slate-500'}"></i>
                         </button>
                     </td>
@@ -451,66 +396,19 @@
             lucide.createIcons();
         }
 
-        function openEditEquipmentModal(id) {
-            const eq = equipmentData.find(e => e.id === id);
-            if (!eq) return;
-            document.getElementById('editEqId').value = eq.id;
-            document.getElementById('editEqPatrimony').value = eq.patrimonio || '';
-            document.getElementById('editEqSerial').value = eq.numeroSerie || '';
-            document.getElementById('editEqModel').value = eq.modelo || eq.nome || '';
-            document.getElementById('editEqSector').value = eq.setor || 'UTI Adulto';
-            document.getElementById('editEqIp').value = eq.enderecoIp || '';
-            document.getElementById('editEqDesc').value = eq.descricao || '';
-            document.getElementById('editEquipmentModal').classList.remove('hidden');
-        }
-
-        function closeEditEquipmentModal() {
-            document.getElementById('editEquipmentModal').classList.add('hidden');
-        }
-
-        async function handleUpdateEquipment(event) {
-            event.preventDefault();
-            const id = document.getElementById('editEqId').value;
-            const current = equipmentData.find(e => String(e.id) === String(id));
-            const modelo = document.getElementById('editEqModel').value.trim();
-
-            try {
-                await apiFetch(`/equipamentos/${id}`, {
-                    method: 'PUT',
-                    body: JSON.stringify({
-                        patrimonio: document.getElementById('editEqPatrimony').value.trim(),
-                        numeroSerie: document.getElementById('editEqSerial').value.trim(),
-                        modelo,
-                        nome: modelo,
-                        categoria: current ? current.categoria : 'DESKTOP',
-                        fabricante: current ? current.fabricante : 'HP',
-                        setor: document.getElementById('editEqSector').value,
-                        enderecoIp: document.getElementById('editEqIp').value.trim() || 'DHCP',
-                        periodicidade: current ? current.periodicidade : 'SEMESTRAL',
-                        descricao: document.getElementById('editEqDesc').value.trim()
-                    })
-                });
-                closeEditEquipmentModal();
-                showToast('Equipamento atualizado com sucesso!', 'success');
-                await Promise.all([loadEquipments(), refreshGlobalNavBadges()]);
-            } catch (err) {
-                showToast(err.message || 'Erro ao atualizar equipamento.', 'error');
-            }
-        }
-
         function updateEquipmentKpis() {
             document.getElementById('eqKpiTotal').textContent = equipmentData.length;
             document.getElementById('eqKpiPrinters').textContent = equipmentData.filter(e => normalizeCategory(e) === 'impressora').length;
             document.getElementById('eqKpiDesktops').textContent = equipmentData.filter(e => normalizeCategory(e) === 'desktop').length;
             document.getElementById('eqKpiCritical').textContent = equipmentData.filter(e => {
-                const s = (e.setor || '').toLowerCase();
+                const s = (e.setorHospitalar || e.setor || '').toLowerCase();
                 return s.includes('uti') || s.includes('cirúrgico') || s.includes('cirurgico');
             }).length;
         }
 
-        async function toggleEquipmentStatus(id, patrimonio) {
+        async function toggleEquipmentStatus(patrimonio) {
             try {
-                await apiFetch(`/equipamentos/${id}/status`, { method: 'PATCH' });
+                await apiFetch(`/equipamentos/${encodeURIComponent(patrimonio)}/status`, { method: 'PATCH' });
                 showToast(`Status do equipamento #${patrimonio} atualizado.`, 'info');
                 await Promise.all([loadEquipments(), refreshGlobalNavBadges()]);
             } catch (err) {

@@ -119,7 +119,7 @@
                 <div class="p-3 bg-blue-600/10 border border-blue-500/30 text-blue-400 rounded-2xl shrink-0"><i data-lucide="list-plus" class="w-6 h-6"></i></div>
                 <div>
                     <h2 class="text-base font-semibold text-slate-100">Cadastro de Serviços & Itens de Checklist Padrão</h2>
-                    <p class="text-xs text-slate-400">Todos os itens ativos salvos no PostgreSQL aparecem automaticamente nos formulários de manutenção preventiva.</p>
+                    <p class="text-xs text-slate-400">Arraste e solte as linhas no catálogo para reorganizar a sequência dos itens nos formulários de manutenção preventiva.</p>
                 </div>
             </div>
 
@@ -201,16 +201,17 @@
                             <table class="w-full text-left text-xs text-slate-300">
                                 <thead class="bg-slate-900/70 text-slate-400 uppercase text-[10px] font-semibold border-b border-slate-700/60">
                                     <tr>
+                                        <th class="py-3 px-3 w-16 text-center">Ordem</th>
                                         <th class="py-3 px-4">Serviço / Procedimento</th>
-                                        <th class="py-3 px-4">Categoria</th>
-                                        <th class="py-3 px-4">Período</th>
-                                        <th class="py-3 px-4">Criticidade</th>
-                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-3">Categoria</th>
+                                        <th class="py-3 px-3">Período</th>
+                                        <th class="py-3 px-3">Criticidade</th>
+                                        <th class="py-3 px-3">Status</th>
                                         <th class="py-3 px-4 text-right">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="globalServicesTableBody" class="divide-y divide-slate-700/40">
-                                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Buscando serviços no banco de dados...</td></tr>
+                                    <tr><td colspan="7" class="py-8 text-center text-slate-400">Buscando serviços no banco de dados...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -279,6 +280,9 @@
     <script src="js/api.js"></script>
     <script>
         let masterServicesList = [];
+        let draggedIndex = null;
+        let dropInsertIndex = null;
+        let isReordering = false;
 
         window.onload = async function() {
             if (!requireAuth()) return;
@@ -289,7 +293,12 @@
         async function loadServices() {
             try {
                 const data = await apiFetch('/servicos-checklist');
-                masterServicesList = Array.isArray(data) ? data : [];
+                const list = Array.isArray(data) ? data : [];
+                masterServicesList = list.sort((a, b) => {
+                    const ordA = a.ordem != null ? a.ordem : Number.MAX_SAFE_INTEGER;
+                    const ordB = b.ordem != null ? b.ordem : Number.MAX_SAFE_INTEGER;
+                    return ordA !== ordB ? ordA - ordB : a.id - b.id;
+                });
                 renderGlobalServicesTable();
             } catch (err) {
                 showToast('Erro ao carregar serviços: ' + err.message, 'error');
@@ -320,7 +329,8 @@
                         periodicidadePadrao,
                         nivelCriticidade,
                         status,
-                        orientacoesTecnicas
+                        orientacoesTecnicas,
+                        ordem: masterServicesList.length + 1
                     })
                 });
 
@@ -334,10 +344,106 @@
             }
         }
 
+        // ==================== DRAG & DROP REORDENAÇÃO ====================
+        function clearDropIndicators() {
+            document.querySelectorAll('#globalServicesTableBody tr').forEach(tr => {
+                tr.style.boxShadow = '';
+            });
+        }
+
+        function handleDragStart(event, index) {
+            if (isReordering) {
+                event.preventDefault();
+                return;
+            }
+            draggedIndex = index;
+            dropInsertIndex = null;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', String(index));
+
+            const row = event.currentTarget;
+            requestAnimationFrame(() => {
+                row.classList.add('opacity-40', 'bg-slate-800');
+            });
+        }
+
+        function handleDragOver(event, targetIndex) {
+            event.preventDefault();
+            if (draggedIndex === null) return;
+            event.dataTransfer.dropEffect = 'move';
+
+            const row = event.currentTarget;
+            const rect = row.getBoundingClientRect();
+            const dropBelow = event.clientY > rect.top + rect.height / 2;
+
+            clearDropIndicators();
+            row.style.boxShadow = dropBelow
+                ? 'inset 0 -2px 0 0 #3b82f6'
+                : 'inset 0 2px 0 0 #3b82f6';
+
+            dropInsertIndex = dropBelow ? targetIndex + 1 : targetIndex;
+        }
+
+        function handleDragLeave(event) {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.style.boxShadow = '';
+            }
+        }
+
+        async function handleDrop(event) {
+            event.preventDefault();
+            clearDropIndicators();
+
+            if (draggedIndex === null || dropInsertIndex === null || isReordering) return;
+
+            let insertIndex = dropInsertIndex;
+            if (draggedIndex < insertIndex) {
+                insertIndex--;
+            }
+
+            const fromIndex = draggedIndex;
+            draggedIndex = null;
+            dropInsertIndex = null;
+
+            if (fromIndex === insertIndex || insertIndex < 0 || insertIndex >= masterServicesList.length) {
+                renderGlobalServicesTable();
+                return;
+            }
+
+            const backup = [...masterServicesList];
+            const [movedItem] = masterServicesList.splice(fromIndex, 1);
+            masterServicesList.splice(insertIndex, 0, movedItem);
+            renderGlobalServicesTable();
+
+            isReordering = true;
+            try {
+                const idsOrdenados = masterServicesList.map(s => s.id);
+                await apiFetch('/servicos-checklist/reordenar', {
+                    method: 'PUT',
+                    body: JSON.stringify(idsOrdenados)
+                });
+                showToast('Ordem dos protocolos atualizada!', 'success');
+            } catch (err) {
+                masterServicesList = backup;
+                renderGlobalServicesTable();
+                showToast('Não foi possível salvar a nova ordem: ' + err.message, 'error');
+            } finally {
+                isReordering = false;
+            }
+        }
+
+        function handleDragEnd(event) {
+            draggedIndex = null;
+            dropInsertIndex = null;
+            clearDropIndicators();
+            event.currentTarget.classList.remove('opacity-40', 'bg-slate-800');
+        }
+
         function renderGlobalServicesTable() {
             const tbody = document.getElementById('globalServicesTableBody');
             tbody.innerHTML = '';
-            const filterText = (document.getElementById('svcSearchInput')?.value || '').toLowerCase();
+            const filterText = (document.getElementById('svcSearchInput')?.value || '').trim().toLowerCase();
+            const isFiltered = filterText.length > 0;
 
             const filtered = masterServicesList.filter(svc => {
                 const name = (svc.nomeServico || svc.nome || '').toLowerCase();
@@ -348,13 +454,24 @@
             document.getElementById('totalServicesBadge').textContent = `${filtered.length} de ${masterServicesList.length} Serviços`;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum serviço encontrado.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">Nenhum serviço encontrado.</td></tr>`;
                 return;
             }
 
             filtered.forEach(svc => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-800/40 transition-colors';
+                const realIndex = masterServicesList.findIndex(item => item.id === svc.id);
+                const canDrag = !isFiltered;
+
+                tr.className = `hover:bg-slate-800/40 transition-colors ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''}`;
+                if (canDrag) {
+                    tr.setAttribute('draggable', 'true');
+                    tr.ondragstart = (e) => handleDragStart(e, realIndex);
+                    tr.ondragover = (e) => handleDragOver(e, realIndex);
+                    tr.ondragleave = (e) => handleDragLeave(e);
+                    tr.ondrop = (e) => handleDrop(e);
+                    tr.ondragend = (e) => handleDragEnd(e);
+                }
 
                 const isAtivo = (svc.status || '').toLowerCase() === 'ativo' || svc.status === true;
                 const statusBadge = isAtivo
@@ -368,11 +485,17 @@
                 const svcName = svc.nomeServico || svc.nome;
 
                 tr.innerHTML = `
+                    <td class="py-3 px-3 text-center whitespace-nowrap select-none" title="${canDrag ? 'Arraste a linha para reordenar' : 'Limpe o filtro para reordenar'}">
+                        <div class="inline-flex items-center gap-1 text-slate-400">
+                            <i data-lucide="grip-vertical" class="w-3.5 h-3.5 ${canDrag ? 'text-slate-500 hover:text-blue-400' : 'text-slate-700'}"></i>
+                            <span class="font-mono text-[11px] font-semibold">#${realIndex + 1}</span>
+                        </div>
+                    </td>
                     <td class="py-3 px-4 font-medium text-slate-200">${svcName}</td>
-                    <td class="py-3 px-4 text-slate-400">${svc.categoriaAplicavel || '-'}</td>
-                    <td class="py-3 px-4 text-slate-400">${svc.periodicidadePadrao || '-'}</td>
-                    <td class="py-3 px-4 ${critClass}">${svc.nivelCriticidade || '-'}</td>
-                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-3 text-slate-400">${svc.categoriaAplicavel || '-'}</td>
+                    <td class="py-3 px-3 text-slate-400">${svc.periodicidadePadrao || '-'}</td>
+                    <td class="py-3 px-3 ${critClass}">${svc.nivelCriticidade || '-'}</td>
+                    <td class="py-3 px-3">${statusBadge}</td>
                     <td class="py-3 px-4 text-right whitespace-nowrap">
                         <button onclick="openEditServiceModal(${svc.id})" title="Editar" class="p-1 text-slate-400 hover:text-blue-400 bg-slate-800 rounded-lg border border-slate-700 mr-1">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -422,7 +545,8 @@
                         periodicidadePadrao: document.getElementById('editSvcPeriod').value,
                         nivelCriticidade: document.getElementById('editSvcCriticality').value,
                         status: current ? current.status : 'Ativo',
-                        orientacoesTecnicas: document.getElementById('editSvcGuidance').value.trim()
+                        orientacoesTecnicas: document.getElementById('editSvcGuidance').value.trim(),
+                        ordem: current ? current.ordem : null
                     })
                 });
                 closeEditServiceModal();
