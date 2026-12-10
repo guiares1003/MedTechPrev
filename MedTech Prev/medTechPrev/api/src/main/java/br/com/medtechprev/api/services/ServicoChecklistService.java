@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -21,10 +22,15 @@ public class ServicoChecklistService {
     private final ServicoChecklistRepository servicoChecklistRepository;
     private final AuditLogService auditLogService;
 
+    private static final Comparator<ServicoChecklist> POR_ORDEM_E_ID = Comparator
+            .comparing(ServicoChecklist::getOrdem, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(ServicoChecklist::getId);
+
     @Transactional(readOnly = true)
     public List<ServicoResponseDTO> listarTodosServicos() {
         return servicoChecklistRepository.findAll()
                 .stream()
+                .sorted(POR_ORDEM_E_ID)
                 .map(this::toResponseDTO)
                 .toList();
     }
@@ -33,6 +39,7 @@ public class ServicoChecklistService {
     public List<ServicoResponseDTO> listarServicosAtivos() {
         return servicoChecklistRepository.findByStatusTrue()
                 .stream()
+                .sorted(POR_ORDEM_E_ID)
                 .map(this::toResponseDTO)
                 .toList();
     }
@@ -53,12 +60,17 @@ public class ServicoChecklistService {
                 || dto.getStatus().equalsIgnoreCase("Ativo")
                 || dto.getStatus().equalsIgnoreCase("true");
 
+        int ordemInicial = dto.getOrdem() != null
+                ? dto.getOrdem()
+                : (int) servicoChecklistRepository.count() + 1;
+
         ServicoChecklist servico = ServicoChecklist.builder()
                 .nomeServico(dto.getNomeServico())
                 .categoriaAplicavel(dto.getCategoriaAplicavel())
                 .periodicidadePadrao(parsePeriodicidade(dto.getPeriodicidadePadrao()))
                 .nivelCriticidade(dto.getNivelCriticidade())
                 .orientacoesTecnicas(dto.getOrientacoesTecnicas())
+                .ordem(ordemInicial)
                 .status(statusInicial)
                 .build();
 
@@ -72,6 +84,59 @@ public class ServicoChecklistService {
         );
 
         return toResponseDTO(salvo);
+    }
+
+    @Transactional
+    public ServicoResponseDTO atualizarServico(Long id, ServicoCreateRequestDTO dto) {
+        ServicoChecklist servico = buscarPorId(id);
+
+        if (!servico.getNomeServico().equalsIgnoreCase(dto.getNomeServico())
+                && servicoChecklistRepository.existsByNomeServicoIgnoreCase(dto.getNomeServico())) {
+            throw new BusinessRuleException("Já existe outro serviço cadastrado com esse nome.");
+        }
+
+        servico.setNomeServico(dto.getNomeServico());
+        servico.setCategoriaAplicavel(dto.getCategoriaAplicavel());
+        servico.setPeriodicidadePadrao(parsePeriodicidade(dto.getPeriodicidadePadrao()));
+        servico.setNivelCriticidade(dto.getNivelCriticidade());
+        servico.setOrientacoesTecnicas(dto.getOrientacoesTecnicas());
+        if (dto.getOrdem() != null) {
+            servico.setOrdem(dto.getOrdem());
+        }
+
+        ServicoChecklist atualizado = servicoChecklistRepository.save(servico);
+
+        auditLogService.registrarLog(
+                null,
+                "EDICAO_SERVICO",
+                "Serviço Atualizado",
+                "Item atualizado no checklist: " + atualizado.getNomeServico()
+        );
+
+        return toResponseDTO(atualizado);
+    }
+
+    @Transactional
+    public void reordenarServicos(List<Long> idsOrdenados) {
+        if (idsOrdenados == null || idsOrdenados.isEmpty()) {
+            return;
+        }
+
+        for (int i = 0; i < idsOrdenados.size(); i++) {
+            Long id = idsOrdenados.get(i);
+            int novaOrdem = i + 1;
+            servicoChecklistRepository.findById(id).ifPresent(servico -> {
+                servico.setOrdem(novaOrdem);
+                servicoChecklistRepository.save(servico);
+            });
+        }
+
+        auditLogService.registrarLog(
+                null,
+                "REORDENACAO_SERVICO",
+                "Ordem do Checklist Atualizada",
+                "Sequência dos protocolos do checklist foi reorganizada."
+        );
     }
 
     @Transactional
@@ -127,6 +192,7 @@ public class ServicoChecklistService {
                 .nivelCriticidade(servico.getNivelCriticidade())
                 .status(Boolean.TRUE.equals(servico.getStatus()) ? "Ativo" : "Inativo")
                 .orientacoesTecnicas(servico.getOrientacoesTecnicas())
+                .ordem(servico.getOrdem())
                 .criadoEm(servico.getCriadoEm())
                 .build();
     }

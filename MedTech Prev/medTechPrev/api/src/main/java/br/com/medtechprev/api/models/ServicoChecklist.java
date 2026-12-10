@@ -1,4 +1,5 @@
 package br.com.medtechprev.api.models;
+
 import br.com.medtechprev.api.models.enums.PeriodicidadeEnum;
 import jakarta.persistence.*;
 import lombok.*;
@@ -33,6 +34,9 @@ public class ServicoChecklist {
 
     @Column(name = "orientacoes_tecnicas", columnDefinition = "TEXT")
     private String orientacoesTecnicas;
+
+    @Column(name = "ordem")
+    private Integer ordem;
 
     @Builder.Default
     @Column(nullable = false)

@@ -34,6 +34,17 @@ public class ServicoChecklistController {
         return ResponseEntity.status(HttpStatus.CREATED).body(servicoChecklistService.cadastrarServico(dto));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ServicoResponseDTO> atualizar(@PathVariable Long id, @Valid @RequestBody ServicoCreateRequestDTO dto) {
+        return ResponseEntity.ok(servicoChecklistService.atualizarServico(id, dto));
+    }
+
+    @PutMapping("/reordenar")
+    public ResponseEntity<Void> reordenar(@RequestBody List<Long> idsOrdenados) {
+        servicoChecklistService.reordenarServicos(idsOrdenados);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/status")
     public ResponseEntity<Void> alternarStatus(@PathVariable Long id) {
         servicoChecklistService.alternarStatusServico(id);

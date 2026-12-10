@@ -26,4 +26,6 @@ public class ServicoCreateRequestDTO {
     private String status;
 
     private String orientacoesTecnicas;
+
+    private Integer ordem;
 }

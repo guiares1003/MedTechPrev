@@ -20,5 +20,6 @@ public class ServicoResponseDTO {
     private String status;
     private String orientacoesTecnicas;
     private LocalDateTime criadoEm;
+    private Integer ordem;
 }
 
