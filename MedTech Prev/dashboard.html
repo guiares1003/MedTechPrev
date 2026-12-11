@@ -243,32 +243,64 @@
                 <!-- Tabela Principal (8 Cols) -->
                 <div class="lg:col-span-8 bg-slate-800/60 border border-slate-700/60 rounded-2xl flex flex-col justify-between overflow-hidden shadow-lg">
                     <div>
-                        <div class="p-4 sm:p-5 border-b border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <h3 class="text-base font-semibold text-white flex items-center gap-2">
-                                    <i data-lucide="list-checks" class="w-4 h-4 text-blue-400"></i> Ativos de TI & Status Semestral
-                                </h3>
-                                <p class="text-xs text-slate-400">Dados sincronizados diretamente do inventário PostgreSQL</p>
+                        <div class="p-4 sm:p-5 border-b border-slate-700/60 flex flex-col gap-3.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                                        <i data-lucide="list-checks" class="w-4 h-4 text-blue-400"></i> Ativos de TI & Status Semestral
+                                    </h3>
+                                    <p class="text-xs text-slate-400">Dados sincronizados diretamente do inventário PostgreSQL — clique nas colunas para ordenar</p>
+                                </div>
                             </div>
 
-                            <div class="flex items-center bg-slate-900/60 p-1 rounded-xl border border-slate-700/60 self-start sm:self-auto overflow-x-auto max-w-full">
-                                <button onclick="setFilter('all', this)" class="tab-btn active text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-all whitespace-nowrap">Todos</button>
-                                <button onclick="setFilter('impressora', this)" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Impressoras</button>
-                                <button onclick="setFilter('desktop', this)" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Desktops</button>
-                                <button id="tabPendingBtn" onclick="setFilter('pendente', this)" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-amber-400 transition-all whitespace-nowrap">Pendentes</button>
-                                <button onclick="setFilter('concluido', this)" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:text-emerald-400 transition-all whitespace-nowrap">Concluídos</button>
+                            <!-- Barra de Filtros Completa e Responsiva -->
+                            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/60 p-1.5 rounded-xl border border-slate-700/60">
+                                <button onclick="setFilter('all', this)" class="tab-btn active text-xs font-medium px-2.5 py-1.5 rounded-lg bg-blue-600 text-white transition-all whitespace-nowrap">Todos</button>
+                                <button onclick="setFilter('desktop', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Desktops</button>
+                                <button onclick="setFilter('monitor', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Monitores</button>
+                                <button onclick="setFilter('impressora', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Impressoras</button>
+                                <button onclick="setFilter('fone', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Fones</button>
+                                <button onclick="setFilter('outro', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap">Outros</button>
+                                <span class="hidden sm:inline-block w-px h-4 bg-slate-700/80 mx-0.5"></span>
+                                <button id="tabPendingBtn" onclick="setFilter('pendente', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-amber-400 transition-all whitespace-nowrap">Pendentes</button>
+                                <button onclick="setFilter('concluido', this)" class="tab-btn text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-emerald-400 transition-all whitespace-nowrap">Concluídos</button>
                             </div>
                         </div>
 
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs text-slate-300">
-                                <thead class="bg-slate-900/70 text-slate-400 uppercase text-[10px] font-semibold tracking-wider border-b border-slate-700/60">
+                                <thead class="bg-slate-900/70 text-slate-400 uppercase text-[10px] font-semibold tracking-wider border-b border-slate-700/60 select-none">
                                     <tr>
-                                        <th class="py-3.5 px-4">Patrimônio</th>
-                                        <th class="py-3.5 px-4">Equipamento / Modelo</th>
-                                        <th class="py-3.5 px-4">Setor / Unidade</th>
-                                        <th class="py-3.5 px-4">Última Preventiva</th>
-                                        <th class="py-3.5 px-4">Status Semestral</th>
+                                        <th onclick="toggleSort('patrimonio')" title="Clique para ordenar por Patrimônio" class="py-3.5 px-4 cursor-pointer hover:text-white hover:bg-slate-800/60 transition-colors">
+                                            <div class="flex items-center gap-1.5">
+                                                <span>Patrimônio</span>
+                                                <span id="sortIcon-patrimonio" class="text-slate-500"><i data-lucide="arrow-up-down" class="w-3 h-3"></i></span>
+                                            </div>
+                                        </th>
+                                        <th onclick="toggleSort('modelo')" title="Clique para ordenar por Equipamento / Modelo" class="py-3.5 px-4 cursor-pointer hover:text-white hover:bg-slate-800/60 transition-colors">
+                                            <div class="flex items-center gap-1.5">
+                                                <span>Equipamento / Modelo</span>
+                                                <span id="sortIcon-modelo" class="text-slate-500"><i data-lucide="arrow-up-down" class="w-3 h-3"></i></span>
+                                            </div>
+                                        </th>
+                                        <th onclick="toggleSort('setor')" title="Clique para ordenar por Setor / Unidade" class="py-3.5 px-4 cursor-pointer hover:text-white hover:bg-slate-800/60 transition-colors">
+                                            <div class="flex items-center gap-1.5">
+                                                <span>Setor / Unidade</span>
+                                                <span id="sortIcon-setor" class="text-slate-500"><i data-lucide="arrow-up-down" class="w-3 h-3"></i></span>
+                                            </div>
+                                        </th>
+                                        <th onclick="toggleSort('ultimaPreventiva')" title="Clique para ordenar por Última Preventiva" class="py-3.5 px-4 cursor-pointer hover:text-white hover:bg-slate-800/60 transition-colors">
+                                            <div class="flex items-center gap-1.5">
+                                                <span>Última Preventiva</span>
+                                                <span id="sortIcon-ultimaPreventiva" class="text-slate-500"><i data-lucide="arrow-up-down" class="w-3 h-3"></i></span>
+                                            </div>
+                                        </th>
+                                        <th onclick="toggleSort('status')" title="Clique para ordenar por Status Semestral" class="py-3.5 px-4 cursor-pointer hover:text-white hover:bg-slate-800/60 transition-colors">
+                                            <div class="flex items-center gap-1.5">
+                                                <span>Status Semestral</span>
+                                                <span id="sortIcon-status" class="text-slate-500"><i data-lucide="arrow-up-down" class="w-3 h-3"></i></span>
+                                            </div>
+                                        </th>
                                         <th class="py-3.5 px-4 text-right">Ações</th>
                                     </tr>
                                 </thead>
@@ -388,6 +420,14 @@
                     <textarea id="formGeneralNotes" rows="2" placeholder="Descreva alterações gerais, peças trocadas ou recomendações..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
                 </div>
 
+                <div id="modalLockWarning" class="hidden bg-red-500/15 border border-red-500/40 text-red-300 rounded-xl p-3.5 text-xs flex items-start gap-2.5">
+                    <i data-lucide="alert-octagon" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-semibold text-red-200">Feche a planilha antes de salvar!</p>
+                        <p id="modalLockWarningText" class="text-red-300/90 mt-0.5">O arquivo Excel está aberto em outro programa. Feche-o e clique em "Concluir & Assinar Laudo" novamente.</p>
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-end gap-3 border-t border-slate-800 pt-4">
                     <button type="button" onclick="closeModal('maintenanceModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800">Cancelar</button>
                     <button type="submit" id="btnSaveMaintenance" class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 shadow-lg shadow-blue-600/20">
@@ -434,6 +474,8 @@
         let activeServicesList = [];
         let activeChecklistState = [];
         let activeFilter = 'all';
+        let sortColumn = null;
+        let sortDirection = 'asc';
 
         window.onload = async function() {
             currentSession = requireAuth();
@@ -504,10 +546,105 @@
         }
 
         function normalizeEquipCategory(eq) {
-            const raw = (eq.categoria || eq.tipo || '').toLowerCase();
-            if (raw.includes('impressora')) return 'impressora';
-            if (raw.includes('desktop') || raw.includes('workstation')) return 'desktop';
+            const desc = (eq.descricaoAlocacao || '').toLowerCase();
+            const tipoMatch = desc.match(/tipo:\s*([^|]+)/i);
+            const tipoPlanilha = tipoMatch ? tipoMatch[1].trim().toLowerCase() : '';
+            const combinado = `${tipoPlanilha} ${eq.categoria || ''} ${eq.tipo || ''} ${eq.modelo || ''}`.toLowerCase();
+
+            if (combinado.includes('monitor')) return 'monitor';
+            if (combinado.includes('fone') || combinado.includes('headset') || combinado.includes('headphone')) return 'fone';
+            if (combinado.includes('impressora') || combinado.includes('multifuncional') || combinado.includes('zebra') || combinado.includes('termica')) return 'impressora';
+            if (combinado.includes('desktop') || combinado.includes('workstation') || combinado.includes('computador') || combinado.includes('notebook')) return 'desktop';
             return 'outro';
+        }
+
+        function formatarDataPreventiva(eq) {
+            const raw = eq.dataUltimaPreventiva || eq.ultimaPreventiva;
+            if (!raw) return 'Pendente no ciclo';
+            const str = String(raw).trim();
+            const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+            }
+            return str;
+        }
+
+        function extrairTimestampPreventiva(eq) {
+            const raw = eq.dataUltimaPreventiva || eq.ultimaPreventiva;
+            if (!raw) return null;
+            const str = String(raw).trim();
+            const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+            if (brMatch) {
+                return new Date(`${brMatch[3]}-${brMatch[2]}-${brMatch[1]}T00:00:00`).getTime();
+            }
+            const parsed = Date.parse(str);
+            return Number.isNaN(parsed) ? null : parsed;
+        }
+
+        function toggleSort(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+            updateSortIcons();
+            renderTable();
+        }
+
+        function updateSortIcons() {
+            const cols = ['patrimonio', 'modelo', 'setor', 'ultimaPreventiva', 'status'];
+            cols.forEach(col => {
+                const el = document.getElementById(`sortIcon-${col}`);
+                if (!el) return;
+                if (sortColumn === col) {
+                    const iconName = sortDirection === 'asc' ? 'arrow-up' : 'arrow-down';
+                    el.className = 'text-blue-400';
+                    el.innerHTML = `<i data-lucide="${iconName}" class="w-3 h-3"></i>`;
+                } else {
+                    el.className = 'text-slate-500';
+                    el.innerHTML = `<i data-lucide="arrow-up-down" class="w-3 h-3"></i>`;
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function sortEquipments(list) {
+            if (!sortColumn) return list;
+            const dir = sortDirection === 'asc' ? 1 : -1;
+
+            return [...list].sort((a, b) => {
+                if (sortColumn === 'patrimonio') {
+                    const patA = String(a.patrimonio || a.id || '');
+                    const patB = String(b.patrimonio || b.id || '');
+                    return patA.localeCompare(patB, 'pt-BR', { numeric: true, sensitivity: 'base' }) * dir;
+                }
+                if (sortColumn === 'modelo') {
+                    const modA = String(a.modelo || a.nome || '');
+                    const modB = String(b.modelo || b.nome || '');
+                    return modA.localeCompare(modB, 'pt-BR', { numeric: true, sensitivity: 'base' }) * dir;
+                }
+                if (sortColumn === 'setor') {
+                    const secA = String(a.setorHospitalar || a.setor || '');
+                    const secB = String(b.setorHospitalar || b.setor || '');
+                    return secA.localeCompare(secB, 'pt-BR', { numeric: true, sensitivity: 'base' }) * dir;
+                }
+                if (sortColumn === 'ultimaPreventiva') {
+                    const tsA = extrairTimestampPreventiva(a);
+                    const tsB = extrairTimestampPreventiva(b);
+                    if (tsA === null && tsB === null) return 0;
+                    if (tsA === null) return 1;
+                    if (tsB === null) return -1;
+                    return (tsA - tsB) * dir;
+                }
+                if (sortColumn === 'status') {
+                    const peso = { concluido: 1, pendente: 2, atrasado: 3 };
+                    const stA = peso[normalizeEquipStatus(a)] || 99;
+                    const stB = peso[normalizeEquipStatus(b)] || 99;
+                    return (stA - stB) * dir;
+                }
+                return 0;
+            });
         }
 
         function updateDashboardKPIs(auditTotal = 0) {
@@ -558,26 +695,29 @@
                 const sec = (item.setorHospitalar || item.setor || '').toLowerCase();
                 const ser = (item.numeroSerie || '').toLowerCase();
                 const ip = (item.ipHostname || item.enderecoIp || '').toLowerCase();
+                const desc = (item.descricaoAlocacao || '').toLowerCase();
 
-                const matchesSearch = pat.includes(searchValue) || mod.includes(searchValue) || sec.includes(searchValue) || ser.includes(searchValue) || ip.includes(searchValue);
+                const matchesSearch = pat.includes(searchValue) || mod.includes(searchValue) || sec.includes(searchValue) || ser.includes(searchValue) || ip.includes(searchValue) || desc.includes(searchValue);
                 return matchesTab && matchesSearch;
             });
 
-            document.getElementById('showingCount').textContent = `Exibindo ${filtered.length} de ${equipmentData.length} registros`;
+            const sorted = sortEquipments(filtered);
 
-            if (filtered.length === 0) {
+            document.getElementById('showingCount').textContent = `Exibindo ${sorted.length} de ${equipmentData.length} registros`;
+
+            if (sorted.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Nenhum equipamento encontrado no banco de dados.</td></tr>`;
                 return;
             }
 
-            filtered.forEach(item => {
+            sorted.forEach(item => {
                 const statusNorm = normalizeEquipStatus(item);
                 const pat = String(item.patrimonio || item.id);
                 const safePat = pat.replace(/'/g, "\\'");
                 const modelo = item.modelo || item.nome;
                 const serial = item.numeroSerie || '-';
                 const setor = item.setorHospitalar || item.setor || '-';
-                const lastDate = item.ultimaPreventiva || 'Pendente no ciclo';
+                const lastDate = formatarDataPreventiva(item);
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-800/40 transition-colors';
@@ -727,7 +867,7 @@
             const select = document.getElementById('formAsset');
             select.innerHTML = '<option value="">Selecione o equipamento...</option>';
             equipmentData.forEach(item => {
-                if (item.ativo !== false) {
+                if (item.statusAtivo !== false && item.ativo !== false) {
                     const pat = String(item.patrimonio || item.id);
                     const setor = item.setorHospitalar || item.setor || '-';
                     const option = document.createElement('option');
@@ -760,12 +900,14 @@
             prepareActiveChecklistState();
             document.getElementById('maintenanceForm').reset();
             document.getElementById('formTechnicianDisplay').value = `${currentSession.name} (${currentSession.role})`;
+            document.getElementById('modalLockWarning').classList.add('hidden');
             updateAssetInfo('');
             openModal('maintenanceModal');
         }
 
         function executeChecklistFor(patrimonio) {
             prepareActiveChecklistState();
+            document.getElementById('modalLockWarning').classList.add('hidden');
             const item = findEquipmentByKey(patrimonio);
             const val = item ? String(item.patrimonio || item.id) : String(patrimonio);
             const select = document.getElementById('formAsset');
@@ -798,6 +940,7 @@
                         equipamentoId: eq.id,
                         usuarioId: currentSession.id,
                         tecnicoResponsavel: currentSession.name,
+                        parecerGeral: parecerTecnico,
                         parecerTecnico,
                         observacoesGerais: parecerTecnico,
                         itens: activeChecklistState.map(i => ({
@@ -815,7 +958,14 @@
                 showToast('Checklist gravado no PostgreSQL e assinado com SHA-256!', 'success');
                 await loadDashboardData();
             } catch (err) {
-                showToast(err.message || 'Erro ao registrar manutenção.', 'error');
+                const msg = err.message || 'Erro ao registrar manutenção.';
+                if (msg.toLowerCase().includes('planilha')) {
+                    const warnBox = document.getElementById('modalLockWarning');
+                    document.getElementById('modalLockWarningText').textContent = msg;
+                    warnBox.classList.remove('hidden');
+                    lucide.createIcons();
+                }
+                showToast(msg, 'error');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Concluir & Assinar Laudo</span>`;
@@ -848,9 +998,9 @@
 
             const itens = laudo && (Array.isArray(laudo.itens) ? laudo.itens : Array.isArray(laudo.itensChecklist) ? laudo.itensChecklist : []);
             const tecnico = (laudo && laudo.tecnicoResponsavel) || currentSession.name;
-            const dataExec = (laudo && (laudo.dataHoraExecucao || laudo.dataExecucao)) || equipamento.ultimaPreventiva || '-';
-            const parecer = (laudo && (laudo.parecerTecnico || laudo.observacoesGerais)) || 'Preventiva homologada no ciclo atual.';
-            const hash = (laudo && (laudo.hashAssinaturaSha256 || laudo.hashAssinatura)) || 'Assinatura pendente de nova emissão';
+            const dataExec = (laudo && (laudo.dataHoraExecucao || laudo.dataExecucao)) || formatarDataPreventiva(equipamento);
+            const parecer = (laudo && (laudo.parecerGeral || laudo.parecerTecnico || laudo.observacoesGerais)) || 'Preventiva homologada no ciclo atual.';
+            const hash = (laudo && (laudo.hashSha256 || laudo.hashAssinaturaSha256 || laudo.hashAssinatura)) || 'Assinatura pendente de nova emissão';
             const setor = equipamento.setorHospitalar || equipamento.setor || '-';
             const desc = equipamento.descricaoAlocacao || equipamento.descricao || '';
 

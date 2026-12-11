@@ -366,12 +366,13 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-800/40 transition-colors';
 
-                const isAtivo = item.ativo !== false;
+                const isAtivo = item.statusAtivo !== false && item.ativo !== false;
                 const statusBadge = isAtivo
                     ? `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[10px]">Ativo</span>`
                     : `<span class="bg-slate-700 text-slate-400 px-2 py-0.5 rounded-full text-[10px]">Inativo</span>`;
 
                 const pat = item.patrimonio || item.id;
+                const safePat = String(pat).replace(/'/g, "\\'");
                 const setor = item.setorHospitalar || item.setor || '-';
                 const ip = item.ipHostname || item.enderecoIp || '-';
 
@@ -385,8 +386,11 @@
                         <a href="dashboard.html?exec=${encodeURIComponent(pat)}" title="Iniciar Preventiva" class="inline-block p-1 bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white rounded-lg border border-blue-500/30 mr-1">
                             <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
                         </a>
-                        <button onclick="toggleEquipmentStatus('${String(pat).replace(/'/g, "\\'")}')" title="Alternar Status" class="p-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-700">
+                        <button onclick="toggleEquipmentStatus('${safePat}')" title="Alternar Status" class="p-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-700">
                             <i data-lucide="power" class="w-3.5 h-3.5 ${isAtivo ? 'text-emerald-400' : 'text-slate-500'}"></i>
+                        </button>
+                        <button onclick="excluirEquipamento('${safePat}')" title="Excluir Equipamento" class="p-1 bg-red-500/10 text-red-400 hover:bg-red-600 hover:text-white rounded-lg border border-red-500/20 ml-1 transition-colors">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </td>
                 `;
@@ -413,6 +417,22 @@
                 await Promise.all([loadEquipments(), refreshGlobalNavBadges()]);
             } catch (err) {
                 showToast(err.message, 'error');
+            }
+        }
+
+        async function excluirEquipamento(patrimonio) {
+            if (!confirm(`Tem certeza que deseja excluir permanentemente o equipamento #${patrimonio}?`)) {
+                return;
+            }
+
+            try {
+                await apiFetch(`/equipamentos/${encodeURIComponent(patrimonio)}`, {
+                    method: 'DELETE'
+                });
+                showToast(`Equipamento #${patrimonio} excluído do banco e da planilha!`, 'success');
+                await Promise.all([loadEquipments(), refreshGlobalNavBadges()]);
+            } catch (err) {
+                showToast(err.message || 'Erro ao excluir equipamento.', 'error');
             }
         }
 
