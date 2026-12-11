@@ -45,4 +45,10 @@ public class EquipamentoController {
         equipamentoService.alternarStatusAtivo(patrimonio);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{patrimonio}")
+    public ResponseEntity<Void> excluirEquipamento(@PathVariable String patrimonio) {
+        equipamentoService.excluirEquipamento(patrimonio);
+        return ResponseEntity.noContent().build();
+    }
 }

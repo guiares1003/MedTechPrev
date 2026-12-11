@@ -15,9 +15,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +31,10 @@ public class EquipamentoService {
     private final EquipamentoRepository equipamentoRepository;
     private final ManutencaoPreventivaRepository manutencaoRepository;
     private final AuditLogService auditLogService;
+    private final PlanilhaSyncService planilhaSyncService;
+
+    private static final Pattern PADRAO_DATA_PLANILHA = Pattern.compile("Última preventiva planilha:\\s*(\\d{2}/\\d{2}/\\d{4})");
+    private static final DateTimeFormatter DATA_PLANILHA_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Transactional(readOnly = true)
     public List<EquipamentoResponseDTO> listarTodos() {
@@ -48,9 +57,13 @@ public class EquipamentoService {
             throw new BusinessRuleException("Já existe um equipamento cadastrado com o patrimônio #" + dto.getPatrimonio());
         }
 
+        String nsLimpo = (dto.getNumeroSerie() == null || dto.getNumeroSerie().isBlank())
+                ? null
+                : dto.getNumeroSerie().trim();
+
         Equipamento equipamento = Equipamento.builder()
-                .patrimonio(dto.getPatrimonio())
-                .numeroSerie(dto.getNumeroSerie())
+                .patrimonio(dto.getPatrimonio().trim())
+                .numeroSerie(nsLimpo)
                 .modelo(dto.getModelo())
                 .categoria(CategoriaEquipamentoEnum.fromCodigo(dto.getCategoria()))
                 .fabricante(dto.getFabricante())
@@ -63,10 +76,37 @@ public class EquipamentoService {
                 .build();
 
         equipamentoRepository.save(equipamento);
+        planilhaSyncService.registrarNovoEquipamentoNaPlanilha(equipamento);
+
         auditLogService.registrarLog(null, "info", "Equipamento Mapeado",
                 "Novo ativo #" + equipamento.getPatrimonio() + " (" + equipamento.getModelo() + ") cadastrado.");
 
         return mapToResponseDTO(equipamento);
+    }
+
+    @Transactional
+    public void excluirEquipamento(String patrimonio) {
+        Equipamento eq = equipamentoRepository.findByPatrimonio(patrimonio.trim())
+                .orElseThrow(() -> new ResourceNotFoundException("Equipamento não encontrado com o patrimônio #" + patrimonio));
+
+        // Remove manutenções/checklists vinculados antes de excluir o equipamento
+        List<ManutencaoPreventiva> manutencoesVinculadas = manutencaoRepository.findAll()
+                .stream()
+                .filter(m -> m.getEquipamento() != null && m.getEquipamento().getId().equals(eq.getId()))
+                .toList();
+
+        if (!manutencoesVinculadas.isEmpty()) {
+            manutencaoRepository.deleteAll(manutencoesVinculadas);
+        }
+
+        String modeloExcluido = eq.getModelo();
+        String patExcluido = eq.getPatrimonio();
+
+        equipamentoRepository.delete(eq);
+        planilhaSyncService.removerEquipamentoDaPlanilha(patExcluido);
+
+        auditLogService.registrarLog(null, "warning", "Equipamento Excluído",
+                "Ativo #" + patExcluido + " (" + modeloExcluido + ") removido permanentemente do sistema.");
     }
 
     @Transactional
@@ -94,6 +134,10 @@ public class EquipamentoService {
     public EquipamentoResponseDTO mapToResponseDTO(Equipamento eq) {
         var ultimaManutencao = manutencaoRepository.findTopByEquipamentoPatrimonioOrderByDataExecucaoDesc(eq.getPatrimonio());
 
+        LocalDateTime dataUltima = ultimaManutencao
+                .map(ManutencaoPreventiva::getDataExecucao)
+                .orElseGet(() -> extrairDataHistoricaPlanilha(eq.getDescricaoAlocacao()));
+
         return EquipamentoResponseDTO.builder()
                 .id(eq.getId())
                 .patrimonio(eq.getPatrimonio())
@@ -107,8 +151,20 @@ public class EquipamentoService {
                 .statusPreventiva(eq.getStatusPreventiva().getCodigo())
                 .statusAtivo(eq.getStatusAtivo())
                 .descricaoAlocacao(eq.getDescricaoAlocacao())
-                .dataUltimaPreventiva(ultimaManutencao.map(ManutencaoPreventiva::getDataExecucao).orElse(null))
-                .tecnicoUltimaPreventiva(ultimaManutencao.map(m -> m.getUsuario().getNomeCompleto()).orElse("-"))
+                .dataUltimaPreventiva(dataUltima)
+                .tecnicoUltimaPreventiva(ultimaManutencao.map(m -> m.getUsuario().getNomeCompleto()).orElse("Planilha Oficial"))
                 .build();
+    }
+
+    private LocalDateTime extrairDataHistoricaPlanilha(String descricaoAlocacao) {
+        if (descricaoAlocacao == null || descricaoAlocacao.isBlank()) return null;
+        Matcher matcher = PADRAO_DATA_PLANILHA.matcher(descricaoAlocacao);
+        if (matcher.find()) {
+            try {
+                return LocalDate.parse(matcher.group(1), DATA_PLANILHA_FMT).atStartOfDay();
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
     }
 }

@@ -33,6 +33,7 @@ public class ManutencaoService {
     private final EquipamentoRepository equipamentoRepository;
     private final UsuarioRepoistory usuarioRepository;
     private final AuditLogService auditLogService;
+    private final PlanilhaSyncService planilhaSyncService;
 
     @Transactional
     public ManutencaoResponseDTO executarPreventiva(ManutencaoExecutionRequestDTO dto) {
@@ -47,6 +48,8 @@ public class ManutencaoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Técnico responsável não encontrado no sistema."));
 
         LocalDateTime agora = LocalDateTime.now();
+        String cicloAtual = agora.getYear() + "/" + (agora.getMonthValue() <= 6 ? "1" : "2");
+
         String hashCalculado = SHA256GeneratorUtil.gerarHashSha256(
                 equipamento.getPatrimonio(),
                 tecnico.getMatricula(),
@@ -56,7 +59,7 @@ public class ManutencaoService {
         ManutencaoPreventiva manutencao = ManutencaoPreventiva.builder()
                 .equipamento(equipamento)
                 .usuario(tecnico)
-                .cicloSemestral("2026/1")
+                .cicloSemestral(cicloAtual)
                 .dataExecucao(agora)
                 .statusSemestral(StatusPReventivaEnum.CONCLUIDO)
                 .parecerGeral(dto.getParecerGeral())
@@ -83,8 +86,11 @@ public class ManutencaoService {
 
         ManutencaoPreventiva salva = manutencaoRepository.save(manutencao);
 
+        // Atualiza imediatamente a data na planilha oficial (ex: coluna dez/26)
+        planilhaSyncService.registrarPreventivaNaPlanilha(equipamento.getPatrimonio(), agora.toLocalDate());
+
         auditLogService.registrarLog(tecnico, "success", "Preventiva Concluída",
-                "Checklist do equipamento #" + equipamento.getPatrimonio() + " (" + equipamento.getModelo() + ") finalizado com sucesso.");
+                "Checklist do equipamento #" + equipamento.getPatrimonio() + " (" + equipamento.getModelo() + ") finalizado e sincronizado com a planilha.");
 
         return mapToResponseDTO(salva);
     }
